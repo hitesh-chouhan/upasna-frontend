@@ -1,0 +1,566 @@
+/* ================= CONTACT PAGE – COMPLETE STYLES ================= */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+.contact-page-wrapper {
+  font-family: 'Poppins', sans-serif;
+  color: #3f4832;
+  overflow-x: hidden;
+}
+
+/* ========== HERO – RESPONSIVE IMAGE FOR MOBILE ========== */
+.contact-hero {
+  width: 100%;
+  line-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+/* ========== CONTACT WRAPPER ========== */
+.contact-wrapper {
+  padding: 60px 0;
+  background: #f6f6f6;
+}
+
+.contact-container {
+  width: 90%;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  gap: 50px;
+}
+
+/* ---------- LEFT FORM ---------- */
+.contact-form-section {
+  flex: 1.2;
+}
+
+.contact-form-section h2 {
+  font-size: 26px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #0f1e3a;
+}
+
+.form-desc {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 25px;
+  line-height: 1.6;
+}
+
+.contact-form-section form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.contact-form-section input,
+.contact-form-section textarea {
+  padding: 14px;
+  border: 1px solid #ddd;
+  background: #f2f2f2;
+  font-size: 14px;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  font-family: 'Poppins', sans-serif;
+}
+
+.contact-form-section input:focus,
+.contact-form-section textarea:focus {
+  outline: none;
+  border-color: #e6d24a;
+  background: #fff;
+}
+
+.contact-form-section button {
+  background: #e6d24a;
+  color: #3f4832;
+  border: none;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-radius: 4px;
+}
+
+.contact-form-section button:hover {
+  background: #d4be3a;
+  color: #3f4832;
+}
+
+/* ---------- RIGHT INFO CARD ---------- */
+.contact-info-card {
+  flex: 1;
+  background: #ececec;
+  padding: 40px;
+  border-radius: 8px;
+}
+
+.contact-info-card h3 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 15px;
+  color: #0f1e3a;
+}
+
+.contact-info-card p {
+  font-size: 14px;
+  color: #3f4832;
+  margin-bottom: 20px;
+  line-height: 1.7;
+}
+
+.message-btn {
+  padding: 12px 28px;
+  border: 1px solid #333;
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 30px;
+  border-radius: 30px;
+}
+
+.message-btn:hover {
+  background: #e6d24a;
+  border-color: #e6d24a;
+  color: #3f4832;
+}
+
+.contact-details {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.info-item .icon {
+  font-size: 16px;
+  color: #3f4832;
+  margin-top: 4px;
+  transition: color 0.3s ease;
+}
+
+.info-item span {
+  font-size: 14px;
+  color: #3f4832;
+  line-height: 1.5;
+  transition: color 0.3s ease;
+}
+
+/* HOVER YELLOW EFFECT */
+.info-item:hover .icon,
+.info-item:hover span {
+  color: #e6d24a;
+}
+
+/* LOCATION ADDRESS – BLACK TEXT */
+.location-item span {
+  color: #000;
+  font-weight: 500;
+}
+
+/* ============================= */
+/* GIFTING SECTION */
+/* ============================= */
+
+.gifting-section {
+  background: #ffffff;
+  padding: 17px 0;
+}
+
+.gifting-container {
+  width: 95%;
+  max-width: 1400px;
+  margin: auto;
+}
+
+/* CENTER HEADING */
+.gifting-section h2 {
+  font-size: 30px;
+  font-weight: 600;
+  margin-bottom: 60px;
+  color: #e6d24a;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;  
+  text-align: center;
+}
+
+/* FULL WIDTH SPREAD */
+.gifting-icons {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+}
+
+/* EACH ITEM */
+.gift-item {
+  cursor: pointer;
+  transition: 0.3s;
+  text-align: center;
+  width: 30%;
+}
+
+/* CIRCLE SIZE FIX */
+.gift-icon-circle {
+  width: 140px;
+  height: 140px;
+  background: #e6d24a;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  transition: 0.3s;
+}
+
+/* ICON SIZE FIX */
+.gift-icon-circle svg {
+  font-size: 45px;
+  color: #3f4832;
+  transition: 0.3s;
+}
+
+.gift-item h4 {
+  margin-top: 25px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #3f4832;
+}
+
+/* LOCATION ADDRESS */
+.location-address {
+  margin-top: 20px;
+  font-size: 16px;
+  line-height: 1.8;
+  color: #000;
+  max-width: 350px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* HOVER YELLOW EFFECT */
+.gift-item:hover .gift-icon-circle {
+  background: #d4be3a;
+}
+
+.gift-item:hover h4 {
+  color: #e6d24a;
+}
+
+/* ========== MOBILE RESPONSIVE FIXES ========== */
+
+/* Mobile Portrait & Landscape */
+@media (max-width: 768px) {
+  /* Hero Image - Mobile Fix */
+  .contact-hero {
+    width: 100%;
+    height: auto;
+    min-height: unset;
+    max-height: unset;
+  }
+  
+  .hero-image {
+    width: 100%;
+    height: auto;
+
+     object-fit: contain;
+    object-position: center center;
+  }
+
+  .contact-wrapper {
+    padding: 40px 0;
+  }
+
+  .contact-container {
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  .contact-info-card {
+    padding: 30px;
+  }
+
+  .gifting-section {
+    padding: 40px 0;
+  }
+
+  .gifting-section h2 {
+    font-size: 24px;
+    margin-bottom: 40px;
+  }
+  
+  .gifting-icons {
+    flex-direction: column;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .gift-item {
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .gift-icon-circle {
+    width: 120px;
+    height: 120px;
+  }
+
+  .gift-icon-circle svg {
+    font-size: 40px;
+  }
+}
+
+/* Small Mobile */
+@media (max-width: 576px) {
+  .hero-image {
+    min-height: 180px;
+    max-height: 250px;
+      object-fit: contain;
+  }
+
+  .contact-form-section h2 {
+    font-size: 22px;
+  }
+
+  .contact-info-card {
+    padding: 25px;
+  }
+
+  .message-btn {
+    padding: 10px 24px;
+    font-size: 14px;
+  }
+
+  .gift-icon-circle {
+    width: 100px;
+    height: 100px;
+  }
+
+  .gift-icon-circle svg {
+    font-size: 35px;
+  }
+
+  .gift-item h4 {
+    font-size: 18px;
+    margin-top: 15px;
+  }
+
+  .location-address {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .gifting-section h2 {
+    font-size: 20px;
+    margin-bottom: 30px;
+  }
+}
+
+/* Extra Small Mobile */
+@media (max-width: 480px) {
+  .hero-image {
+    min-height: 150px;
+    max-height: 200px;
+      object-fit: contain;
+  }
+
+  .contact-wrapper {
+    padding: 30px 0;
+  }
+
+  .contact-container {
+    width: 95%;
+  }
+
+  .contact-form-section input,
+  .contact-form-section textarea,
+  .contact-form-section button {
+    padding: 12px;
+    font-size: 14px;
+  }
+
+  .contact-info-card h3 {
+    font-size: 20px;
+  }
+
+  .contact-info-card p {
+    font-size: 13px;
+  }
+
+  .info-item span {
+    font-size: 13px;
+  }
+
+  .gifting-section {
+    padding: 30px 0;
+  }
+
+  .gift-icon-circle {
+    width: 90px;
+    height: 90px;
+  }
+
+  .gift-icon-circle svg {
+    font-size: 30px;
+  }
+
+  .gift-item h4 {
+    font-size: 16px;
+  }
+
+  .location-address p {
+    font-size: 12px;
+    margin: 5px 0;
+  }
+}
+
+/* Very Small Mobile */
+@media (max-width: 360px) {
+
+
+  .contact-info-card {
+    padding: 20px;
+  }
+
+  .info-item {
+    gap: 8px;
+  }
+
+  .info-item .icon {
+    font-size: 14px;
+  }
+
+  .info-item span {
+    font-size: 12px;
+  }
+
+  .gift-icon-circle {
+    width: 80px;
+    height: 80px;
+  }
+
+  .gift-icon-circle svg {
+    font-size: 25px;
+  }
+
+  .gift-item h4 {
+    font-size: 15px;
+  }
+
+  .location-address p {
+    font-size: 11px;
+  }
+
+  .gifting-section h2 {
+    font-size: 18px;
+    padding: 0 10px;
+  }
+}
+
+/* Foldable/Super Small Mobile */
+@media (max-width: 280px) {
+
+
+  .gift-icon-circle {
+    width: 70px;
+    height: 70px;
+  }
+
+  .gift-icon-circle svg {
+    font-size: 22px;
+  }
+}
+
+/* Landscape Mode */
+@media (max-width: 900px) and (orientation: landscape) {
+
+  
+  .contact-container {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  
+  .contact-form-section,
+  .contact-info-card {
+    flex: 1 1 100%;
+  }
+  
+  .gifting-icons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .gift-item {
+    width: 45%;
+  }
+}
+
+/* Tablet Landscape */
+@media (min-width: 769px) and (max-width: 1024px) {
+
+  
+  .contact-container {
+    gap: 30px;
+  }
+  
+  .gift-icon-circle {
+    width: 130px;
+    height: 130px;
+  }
+}
+
+/* Remove hover effects on touch devices */
+@media (hover: none) and (pointer: coarse) {
+  .info-item:hover .icon,
+  .info-item:hover span,
+  .gift-item:hover .gift-icon-circle,
+  .gift-item:hover h4 {
+    color: inherit;
+    background: inherit;
+  }
+  
+  .info-item:active .icon,
+  .info-item:active span {
+    color: #e6d24a;
+  }
+  
+  .gift-item:active .gift-icon-circle {
+    background: #d4be3a;
+  }
+  
+  .gift-item:active h4 {
+    color: #e6d24a;
+  }
+}
+
+/* High resolution screens */
+@media (min-width: 1920px) {
+
+}
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero-image,
+  .info-item,
+  .gift-item,
+  .gift-icon-circle {
+    transition: none;
+  }
+}

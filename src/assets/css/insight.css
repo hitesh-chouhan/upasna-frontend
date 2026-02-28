@@ -1,0 +1,293 @@
+/* ================= INSIGHT SECTION ================= */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@700&display=swap');
+.insight-section {
+  width: 100%;
+  padding: 23px 5%;
+  background: #f5f5f5;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Title */
+.insight-title {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: #3f4832;  /* Changed from #868D3B to #3f4832 */
+  margin-bottom: 15px;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.8s ease forwards;
+}
+.insight-title span {
+  font-weight: 800;
+  color: #e6d24a;  /* Added gold color for span */
+}
+
+/* Description */
+.insight-description {
+  max-width: 900px;
+  margin: 0 auto 24px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #333;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.8s ease forwards 0.3s;
+}
+
+/* Gallery Container with auto-scroll */
+.insight-gallery-container {
+  position: relative;
+  width: 100%;
+  padding: 0px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  cursor: grab;
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+/* Hide scrollbar */
+.insight-gallery-container::-webkit-scrollbar {
+  display: none;
+}
+
+/* Gallery with auto-scroll animation */
+.insight-gallery {
+  display: flex;
+  gap: 30px;
+  width: max-content;
+  padding: 0px 0;
+  user-select: none;
+  animation: autoScroll 30s linear infinite;
+}
+
+/* Pause animation on hover */
+.insight-gallery-container:hover .insight-gallery {
+  animation-play-state: paused;
+}
+
+/* Gallery Card */
+.gallery-card {
+  position: relative;
+  width: 260px;
+  height: 380px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0;
+  transform: translateX(-30px);
+  animation: slideInRight 0.6s ease forwards;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Staggered animation for cards */
+.gallery-card:nth-child(1) { animation-delay: 0.5s; }
+.gallery-card:nth-child(2) { animation-delay: 0.7s; }
+.gallery-card:nth-child(3) { animation-delay: 0.9s; }
+.gallery-card:nth-child(4) { animation-delay: 1.1s; }
+
+.gallery-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Hover Effects */
+.gallery-card:hover {
+  transform: translateY(-8px) scale(1.03);
+  box-shadow: 0 20px 40px rgba(63, 72, 50, 0.2);  /* Changed to new green with opacity */
+}
+
+.gallery-card:hover img {
+  transform: scale(1.15);
+}
+
+/* Image Loading Animation */
+.gallery-card img {
+  animation: imageFadeIn 1s ease-out;
+}
+
+/* Dragging Feedback */
+.insight-gallery-container:active {
+  cursor: grabbing;
+}
+
+/* Auto Scroll Animation */
+@keyframes autoScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(calc(-290px * 4)); /* (card width + gap) * number of cards */
+  }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes imageFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Scroll indicator text */
+.scroll-info {
+  display: inline-block;
+  margin-top: 20px;
+  font-size: 14px;
+  color: #666;
+  opacity: 0;
+  animation: fadeInUp 0.8s ease forwards 1s;
+}
+
+.scroll-info::before {
+  content: "🖱️ ";
+}
+
+/* Duplicate the images in gallery for seamless loop */
+.insight-gallery::after {
+  content: "";
+  display: none; /* We'll handle duplicates in JS */
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .insight-title {
+    font-size: 28px;
+  }
+  
+  .insight-description {
+    font-size: 16px;
+    padding: 0 20px;
+  }
+  
+  .gallery-card {
+    width: 220px;
+    height: 320px;
+  }
+  
+  .insight-gallery {
+    gap: 20px;
+  }
+  
+  @keyframes autoScroll {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(calc(-240px * 4)); /* Adjusted for mobile */
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .insight-section {
+    padding: 19px 20px;
+  }
+  
+  .gallery-card {
+    width: 200px;
+    height: 280px;
+  }
+  
+  .insight-gallery {
+    gap: 15px;
+  }
+}
+
+/* ================= PLAY BUTTON OVERLAY ================= */
+.play-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 60px;
+  height: 60px;
+  background: rgba(63, 72, 50, 0.65);  /* Changed from rgba(0,0,0,0.65) to new green with opacity */
+  border: 2px solid rgba(230, 210, 74, 0.9);  /* Changed to new gold with opacity */
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Play triangle (CSS only) */
+.play-button::after {
+  content: "";
+  display: block;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 12px 0 12px 20px;
+  border-color: transparent transparent transparent #e6d24a;  /* Changed to new gold */
+  margin-left: 6px; /* fine-tune centering */
+}
+
+/* Hover effect on play button */
+.gallery-card:hover .play-button {
+  background: rgba(230, 210, 74, 0.9);  /* Changed to new gold with opacity */
+  transform: translate(-50%, -50%) scale(1.1);
+  border-color: #3f4832;  /* Changed to new green */
+}
+
+.gallery-card:hover .play-button::after {
+  border-color: transparent transparent transparent #3f4832;  /* Changed to new green */
+}
+
+/* Smaller size on mobile */
+@media (max-width: 768px) {
+  .play-button {
+    width: 50px;
+    height: 50px;
+  }
+  .play-button::after {
+    border-width: 10px 0 10px 16px;
+    margin-left: 5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .play-button {
+    width: 45px;
+    height: 45px;
+  }
+  .play-button::after {
+    border-width: 8px 0 8px 14px;
+    margin-left: 4px;
+  }
+}

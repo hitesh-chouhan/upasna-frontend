@@ -1,0 +1,119 @@
+/* ================= CATEGORY NAV SECTION ================= */
+
+.category-nav-section {
+  width: 100%;
+  padding: 20px 0;
+  background: #ffffff;
+  font-family: "Poppins", sans-serif;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.category-nav-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 15px;
+}
+
+/* ================= CATEGORY LIST ================= */
+
+.categories-list {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.categories-list::-webkit-scrollbar {
+  display: none;
+}
+
+.category-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 65px;
+  cursor: pointer;
+}
+
+/* ================= OLIVE OUTLINE CIRCLE ================= */
+
+.category-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid #8A8F45;   /* theme green */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  transition: all 0.25s ease;
+}
+
+/* Icon */
+.category-icon {
+  font-size: 20px;
+  color: #8A8F45;   /* theme green */
+  transition: 0.25s ease;
+}
+
+/* Hover effect */
+.category-item:hover .category-circle {
+  background: #8A8F45;
+  box-shadow: 0 6px 16px rgba(138, 143, 69, 0.25);
+}
+
+.category-item:hover .category-icon {
+  color: #ffffff;
+}
+
+/* ================= CATEGORY TEXT ================= */
+
+.category-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: #212529;
+  text-align: center;
+  transition: 0.25s ease;
+}
+
+.category-item:hover .category-name {
+  color: #8A8F45;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 768px) {
+
+  .category-circle {
+    width: 45px;
+    height: 45px;
+  }
+
+  .category-icon {
+    font-size: 18px;
+  }
+
+  .category-name {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .category-circle {
+    width: 40px;
+    height: 40px;
+  }
+
+  .category-icon {
+    font-size: 16px;
+  }
+
+  .category-name {
+    font-size: 10px;
+  }
+}

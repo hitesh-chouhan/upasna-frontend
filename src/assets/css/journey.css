@@ -1,0 +1,328 @@
+/* =============== SECTION =============== */
+.journey-section {
+  width: 100%;
+  padding: 60px 8%;
+  background: #f3f3f3;
+  font-family: "Poppins", sans-serif;
+}
+
+/* =============== CONTAINER =============== */
+.journey-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 60px;
+  flex-wrap: wrap;
+}
+
+/* =============== LEFT CONTENT =============== */
+.journey-content {
+  flex: 1;
+  min-width: 320px;
+}
+
+.journey-content h2 {
+  font-size: 38px;
+  font-weight: 800;
+  color: #868D3B;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  margin-bottom: 30px;
+  letter-spacing: 1px;
+}
+
+.journey-content p {
+  font-size: 18px;
+  line-height: 1.9;
+  color: #222;
+  margin-bottom: 25px;
+}
+
+/* =============== RIGHT SIDE - IMAGES =============== */
+.journey-images {
+  flex: 1;
+  position: relative;
+  min-width: 320px;
+  height: 400px;
+}
+
+/* GREEN BOX / JOURNEY IMAGE */
+.green-box {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 340px;
+  height: 340px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  z-index: 1;
+  cursor: pointer;
+  transition: box-shadow 0.4s ease;
+  animation: floatUpDown 3s ease-in-out infinite;
+}
+
+.green-box:hover {
+  z-index: 10;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+  animation: none;
+}
+
+.green-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.green-box:hover img {
+  transform: scale(1.1);
+}
+
+/* RECTANGLE IMAGE - COW */
+.cow-image {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 200px;
+  height: 200px;
+  border-radius: 20px;
+  margin-left: 60px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  z-index: 2;
+  cursor: pointer;
+  transition: box-shadow 0.4s ease;
+  animation: floatUpDown 3.5s ease-in-out infinite;
+  animation-delay: 0.5s;
+}
+
+.cow-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.cow-image:hover {
+  z-index: 10;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+  animation: none;
+}
+
+.cow-image:hover img {
+  transform: scale(1.1);
+}
+
+/* =============== FLOATING ANIMATION =============== */
+@keyframes floatUpDown {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* =============== RESPONSIVE - TABLET VIEW =============== */
+@media (max-width: 992px) {
+  .journey-container {
+    flex-direction: column;
+    text-align: center;
+    gap: 30px;
+  }
+
+  .journey-images {
+    margin-top: 10px;
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+    margin-left: auto;
+    margin-right: auto;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .green-box {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 400px;
+    height: 350px;
+  }
+
+  .cow-image {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 400px;
+    height: 260px;
+  }
+
+  .green-box:hover img,
+  .cow-image:hover img {
+    transform: scale(1.08);
+  }
+}
+
+/* =============== RESPONSIVE - MOBILE VIEW =============== */
+@media (max-width: 600px) {
+  .journey-section {
+    padding: 30px 15px;
+  }
+
+  .journey-container {
+    gap: 15px;
+  }
+
+  .journey-content h2 {
+    font-size: 26px;
+    margin-bottom: 10px;
+  }
+
+  .journey-content p {
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  .journey-content p:last-of-type {
+    margin-bottom: 0;
+  }
+
+  .journey-images {
+    margin-top: 5px;
+    max-width: 100%;
+    gap: 12px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .green-box {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 1/1; /* Maintains square shape */
+    margin: 0;
+  }
+
+  .green-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* Changed from cover to contain */
+    object-position: center;
+  }
+
+  .cow-image {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 330/270; /* Maintains original rectangle ratio (approx 1.22:1) */
+    margin: 0;
+  }
+
+  .cow-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* Changed from cover to contain */
+    object-position: center;
+  }
+
+  .green-box:hover img,
+  .cow-image:hover img {
+    transform: scale(1.05);
+  }
+
+  /* Reduce floating animation on mobile */
+  @keyframes floatUpDown {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+}
+
+/* =============== EXTRA SMALL MOBILE =============== */
+@media (max-width: 400px) {
+  .journey-section {
+    padding: 20px 12px;
+  }
+
+  .journey-container {
+    gap: 10px;
+  }
+
+  .journey-content h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+
+  .journey-content p {
+    font-size: 13px;
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+
+  .journey-images {
+    margin-top: 3px;
+    gap: 10px;
+  }
+
+  .green-box {
+    aspect-ratio: 1/1;
+  }
+
+  .cow-image {
+    aspect-ratio: 330/270;
+  }
+}
+
+/* =============== VERY SMALL MOBILE =============== */
+@media (max-width: 320px) {
+  .journey-section {
+    padding: 15px 10px;
+  }
+
+  .journey-container {
+    gap: 8px;
+  }
+
+  .journey-content h2 {
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+
+  .journey-content p {
+    font-size: 12px;
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+
+  .green-box {
+    aspect-ratio: 1/1;
+  }
+
+  .cow-image {
+    aspect-ratio: 330/270;
+  }
+}
+
+/* Fix for very small devices to ensure images are fully visible */
+@media (max-width: 280px) {
+  .green-box img,
+  .cow-image img {
+    object-fit: scale-down; /* Ensures entire image is visible */
+  }
+}

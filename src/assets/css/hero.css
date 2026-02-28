@@ -1,0 +1,45 @@
+/* Container */
+.image-container {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Image */
+.responsive-image {
+  width: 100%;
+  height: 100vh;
+  object-fit: cover;
+  transition: opacity 1s ease-in-out;
+}
+
+/* Slider Dots */
+.slider-dots {
+  position: absolute;
+  bottom: 25px;
+  width: 100%;
+  text-align: center;
+}
+
+.dot {
+  height: 12px;
+  width: 12px;
+  margin: 0 6px;
+  display: inline-block;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.dot.active {
+  background-color: #f6e27a;
+  transform: scale(1.2);
+}
+
+/* Mobile View */
+@media (max-width: 768px) {
+  .responsive-image {
+    height: 85vh;
+  }
+}

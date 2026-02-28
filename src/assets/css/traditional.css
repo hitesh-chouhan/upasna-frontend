@@ -1,0 +1,224 @@
+/* ================= ANIMATION KEYFRAMES ================= */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ================= SECTION ================= */
+.process-section {
+  background-color: #ffffff;
+  text-align: center;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  opacity: 0;
+  animation: fadeInUp 0.8s ease-out forwards;
+  animation-delay: 0.2s;
+}
+
+/* TITLE */
+.process-title {
+  display: inline-block;
+  background-color: #e9d24a;
+  color: #000;
+  padding: 10px 26px;
+  font-size: 21px;
+  font-weight: 700;
+  margin-bottom: 22px;
+  letter-spacing: 1px;
+  opacity: 0;
+  animation: fadeInUp 0.7s ease-out forwards;
+  animation-delay: 0.3s;
+}
+
+/* FULL WIDTH IMAGE */
+.process-full-image {
+  width: 100%;
+  margin-bottom: 40px;
+  overflow: hidden;
+}
+
+.process-full-image img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  display: block;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* GRID - सिर्फ टेक्स्ट कार्ड के लिए */
+.process-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px 15px;
+  align-items: start;
+  max-width: 1250px;
+  margin: 0 auto;
+}
+
+/* CARD - बिना image के */
+.process-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 15px;
+  background: #f9f5f0;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  position: relative;
+  opacity: 0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-height: 120px;
+  justify-content: center;
+}
+
+.process-card.animated {
+  animation: fadeInUp 0.8s ease-out forwards;
+}
+
+.process-card:hover {
+  background: #f0e8dd;
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* TEXT */
+.process-card p {
+  font-size: 20px;
+  font-weight: 600;
+  color: #4a2c1a;
+  line-height: 1.4;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.process-card:hover p {
+  color: #2f1f13;
+}
+
+/* STEP NUMBER */
+.process-card span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #4a2c1a;
+  color: #fff;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  margin-right: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.process-card:hover span {
+  background-color: #e9d24a;
+  color: #000;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1200px) {
+  .process-full-image img {
+    max-height: 450px;
+  }
+}
+
+@media (max-width: 992px) {
+  .process-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px 15px;
+    max-width: 800px;
+  }
+
+  .process-card p {
+    font-size: 18px;
+  }
+  
+  .process-full-image img {
+    max-height: 400px;
+  }
+}
+
+@media (max-width: 768px) {
+  .process-section {
+    padding: 30px 20px 35px;
+  }
+
+  .process-title {
+    font-size: 19px;
+    padding: 8px 22px;
+    margin-bottom: 18px;
+  }
+
+  .process-card {
+    padding: 15px 12px;
+    min-height: 100px;
+  }
+
+  .process-card p {
+    font-size: 17px;
+  }
+  
+  .process-full-image {
+    margin-bottom: 30px;
+  }
+  
+  .process-full-image img {
+    max-height: 350px;
+  }
+}
+
+@media (max-width: 600px) {
+  .process-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    max-width: 100%;
+  }
+
+  .process-card p {
+    font-size: 17px;
+    line-height: 1.35;
+  }
+
+  .process-card span {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+  }
+  
+  .process-full-image img {
+    max-height: 300px;
+  }
+}
+
+@media (max-width: 400px) {
+  .process-card p {
+    font-size: 16px;
+  }
+  
+  .process-full-image img {
+    max-height: 250px;
+  }
+}
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  .process-section,
+  .process-title,
+  .process-card {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

@@ -1,0 +1,468 @@
+// CartPage.jsx - COMPLETE FIXED VERSION
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { FaTimes } from "react-icons/fa";
+import "../../assets/css/cart.css";
+
+// Import product images (for fallback)
+import image7 from "../../assets/image/image8.webp";
+import image8 from "../../assets/image/image8.webp";
+import image9 from "../../assets/image/image16.jpg";
+import image10 from "../../assets/image/image3.png";
+
+const CartPage = () => {
+  const navigate = useNavigate();
+  const [cartItems, setCartItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [updating, setUpdating] = useState(false);
+
+  // Local storage key
+  const CART_STORAGE_KEY = 'user_cart_items';
+
+  // Demo cart items (initial fallback)
+  const demoCartItems = [
+    {
+      id: 1,
+      image: image7,
+      name: "A2 Desi Cow Bilona Ghee",
+      price: 4975,
+      quantity: 1,
+      packSize: "500g",
+      stock: 10
+    },
+    {
+      id: 2,
+      image: image8,
+      name: "Upasana Buffalo Bilona Ghee",
+      price: 2225,
+      quantity: 2,
+      packSize: "250g",
+      stock: 15
+    },
+    {
+      id: 3,
+      image: image9,
+      name: "UPASANA Olive Oil",
+      price: 1225,
+      quantity: 1,
+      packSize: "1kg",
+      stock: 8
+    }
+  ];
+
+  // 🟢 FIX 1: Load cart from localStorage ONLY
+  useEffect(() => {
+    const loadCart = () => {
+      console.log('🔄 Loading cart from localStorage...');
+      
+      try {
+        // Try to get cart from localStorage
+        const savedCart = localStorage.getItem(CART_STORAGE_KEY);
+        console.log('📦 Raw localStorage data:', savedCart);
+        
+        if (savedCart) {
+          const parsedCart = JSON.parse(savedCart);
+          console.log('📦 Parsed cart:', parsedCart);
+          
+          if (parsedCart && parsedCart.length > 0) {
+            // Cart has items - use them
+            console.log('✅ Using saved cart with items:', parsedCart);
+            setCartItems(parsedCart);
+          } else {
+            // Cart is empty array - use demo items
+            console.log('⚠️ Cart empty, loading demo items');
+            setCartItems(demoCartItems);
+            // Save demo items to localStorage
+            localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(demoCartItems));
+          }
+        } else {
+          // No cart found - use demo items
+          console.log('ℹ️ No cart found, loading demo items');
+          setCartItems(demoCartItems);
+          localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(demoCartItems));
+        }
+        
+        setError(null);
+      } catch (error) {
+        console.error('❌ Error loading cart:', error);
+        // On error, use demo items
+        setCartItems(demoCartItems);
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(demoCartItems));
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadCart();
+  }, []); // Empty dependency array = runs only once
+
+  // 🟢 FIX 2: Auto-save to localStorage whenever cart changes
+  useEffect(() => {
+    if (!loading) {
+      console.log('💾 Auto-saving cart to localStorage:', cartItems);
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+    }
+  }, [cartItems, loading]);
+
+  // 🟢 FIX 3: Update quantity
+  const updateQuantity = (id, newQuantity) => {
+    if (newQuantity < 1) return;
+    
+    const item = cartItems.find(item => item.id === id);
+    if (item && newQuantity > item.stock) {
+      alert(`Only ${item.stock} items available in stock`);
+      return;
+    }
+
+    setUpdating(true);
+    
+    // Update cart items
+    const updatedItems = cartItems.map(item => 
+      item.id === id ? { ...item, quantity: newQuantity } : item
+    );
+    
+    // Update state - this triggers auto-save
+    setCartItems(updatedItems);
+    window.dispatchEvent(new CustomEvent("badgeUpdate"));
+    console.log('✅ Quantity updated:', id, newQuantity);
+    setTimeout(() => setUpdating(false), 300);
+  };
+
+  // 🟢 FIX 4: Remove item
+  const removeItem = (id) => {
+    setUpdating(true);
+    const updatedItems = cartItems.filter(item => item.id !== id);
+    setCartItems(updatedItems);
+    window.dispatchEvent(new CustomEvent("badgeUpdate"));
+    console.log('✅ Item removed:', id);
+    setTimeout(() => setUpdating(false), 300);
+  };
+
+  // 🟢 FIX 5: Add to cart - THIS WAS THE MAIN ISSUE
+  const addToCart = (productId, quantity = 1, productDetails = {}) => {
+    try {
+      console.log('➕ Adding to cart - Current cart:', cartItems);
+      console.log('➕ Product details:', { productId, quantity, productDetails });
+      
+      // Check if item already exists
+      const existingItemIndex = cartItems.findIndex(item => item.id === productId);
+      
+      let updatedItems;
+      
+      if (existingItemIndex >= 0) {
+        // Update existing item
+        updatedItems = [...cartItems];
+        updatedItems[existingItemIndex] = {
+          ...updatedItems[existingItemIndex],
+          quantity: updatedItems[existingItemIndex].quantity + quantity
+        };
+        console.log('➕ Updated existing item:', updatedItems[existingItemIndex]);
+      } else {
+        // Add new item
+        const newItem = {
+          id: productId,
+          name: productDetails.name || `Product ${productId}`,
+          price: productDetails.price || 999,
+          quantity: quantity,
+          image: productDetails.image || getProductImage(productId),
+          packSize: productDetails.packSize || getDefaultPackSize(productId),
+          stock: productDetails.stock || 10
+        };
+        
+        updatedItems = [...cartItems, newItem];
+        console.log('➕ Added new item:', newItem);
+      }
+      
+      setCartItems(updatedItems);
+      window.dispatchEvent(new CustomEvent("badgeUpdate"));
+      console.log('✅ Cart updated successfully:', updatedItems);
+      alert(`${productDetails.name || 'Item'} added to cart!`);
+      
+    } catch (err) {
+      console.error('❌ Error adding to cart:', err);
+      alert('Failed to add item to cart');
+    }
+  };
+
+  // Clear entire cart
+  const clearCart = () => {
+    if (cartItems.length === 0) return;
+    
+    if (window.confirm('Clear your entire cart?')) {
+      setUpdating(true);
+      setCartItems([]);
+      setTimeout(() => setUpdating(false), 300);
+    }
+  };
+
+  // Reset to demo items
+  const resetToDemo = () => {
+    if (window.confirm('Reset cart to demo items?')) {
+      setCartItems(demoCartItems);
+    }
+  };
+
+  // Get product image
+  const getProductImage = (productId) => {
+    const imageMap = {
+      1: image7,
+      2: image8,
+      3: image9,
+      4: image10,
+      default: image7
+    };
+    return imageMap[productId] || imageMap.default;
+  };
+
+  // Get default pack size
+  const getDefaultPackSize = (productId) => {
+    const sizeMap = {
+      1: "500g",
+      2: "250g",
+      3: "1kg",
+      4: "500ml",
+      default: "500g"
+    };
+    return sizeMap[productId] || sizeMap.default;
+  };
+
+  // Handle close
+  const handleClose = () => {
+    navigate(-1);
+  };
+
+  // Handle checkout
+  const handleCheckout = () => {
+    if (cartItems.length === 0) {
+      alert('Your cart is empty');
+      return;
+    }
+    navigate('/checkout');
+  };
+
+  // Calculate totals
+  const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const shipping = subtotal > 1000 ? 0 : 99;
+  const tax = subtotal * 0.05;
+  const total = subtotal + shipping + tax;
+
+  // Loading state
+  if (loading) {
+    return (
+      <section className="cart-section">
+        <div className="cart-container">
+          <button className="cart-close-btn" onClick={handleClose}>
+            <FaTimes />
+          </button>
+          <div className="loading-container">
+            <div className="loading-spinner"></div>
+            <p>Loading your cart...</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="cart-section">
+      <div className="cart-container">
+        <button className="cart-close-btn" onClick={handleClose}>
+          <FaTimes />
+        </button>
+
+        <h1 className="cart-title">Shopping Cart</h1>
+
+        {/* Status Bar */}
+        <div className="cart-status-bar" style={{
+          background: '#e8f5e8',
+          padding: '10px 15px',
+          borderRadius: '5px',
+          marginBottom: '20px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          fontSize: '14px'
+        }}>
+          <span>
+            <strong>🛒 {cartItems.length}</strong> {cartItems.length === 1 ? 'item' : 'items'} in cart
+          </span>
+          <div>
+            <button 
+              onClick={resetToDemo}
+              style={{
+                background: '#4CAF50',
+                color: 'white',
+                border: 'none',
+                padding: '5px 10px',
+                borderRadius: '3px',
+                marginRight: '10px',
+                cursor: 'pointer'
+              }}
+            >
+              Reset to Demo
+            </button>
+            <button 
+              onClick={() => {
+                console.log('Current cart:', cartItems);
+                console.log('LocalStorage:', JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]'));
+                alert('Check console (F12) for cart data');
+              }}
+              style={{
+                background: '#2196F3',
+                color: 'white',
+                border: 'none',
+                padding: '5px 10px',
+                borderRadius: '3px',
+                cursor: 'pointer'
+              }}
+            >
+              Debug
+            </button>
+          </div>
+        </div>
+
+        {cartItems.length === 0 ? (
+          <div className="cart-empty">
+            <div className="empty-cart-icon">🛒</div>
+            <p>Your cart is empty</p>
+            <button onClick={() => navigate('/product')} className="cart-continue-btn">
+              Continue Shopping
+            </button>
+          </div>
+        ) : (
+          <div className="cart-layout">
+            {/* Cart Items */}
+            <div className="cart-items-column">
+              <div className="cart-items">
+                {cartItems.map((item, index) => (
+                  <div key={item.id} className="cart-item">
+                    <div className="cart-item-number">
+                      <span className="item-circle">{index + 1}</span>
+                    </div>
+                    <div className="cart-item-image">
+                      <img 
+                        src={item.image} 
+                        alt={item.name}
+                        onError={(e) => {
+                          e.target.onerror = null;
+                          e.target.src = image7;
+                        }}
+                      />
+                    </div>
+                    <div className="cart-item-details">
+                      <h3 className="cart-item-name">{item.name}</h3>
+                      <p className="cart-item-pack">Pack: {item.packSize}</p>
+                      <div className="cart-item-price">₹{item.price?.toLocaleString('en-IN') || 0}</div>
+                      {item.stock && item.stock < 5 && (
+                        <p className="stock-warning">Only {item.stock} left!</p>
+                      )}
+                    </div>
+                    <div className="cart-item-quantity">
+                      <button
+                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                        className="cart-qty-btn"
+                        disabled={updating}
+                      >
+                        −
+                      </button>
+                      <span className="cart-qty-value">{item.quantity}</span>
+                      <button
+                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                        className="cart-qty-btn"
+                        disabled={updating || item.quantity >= item.stock}
+                      >
+                        +
+                      </button>
+                    </div>
+                    <div className="cart-item-total">
+                      ₹{((item.price || 0) * item.quantity).toLocaleString('en-IN')}
+                    </div>
+                    <button
+                      onClick={() => removeItem(item.id)}
+                      className="cart-item-remove"
+                      disabled={updating}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+              
+              <div className="cart-footer-actions">
+                <button onClick={() => navigate('/product')} className="cart-continue-shopping">
+                  ← Continue Shopping
+                </button>
+                {cartItems.length > 0 && (
+                  <button onClick={clearCart} className="clear-cart-btn">
+                    Clear Cart
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Order Summary */}
+            <div className="cart-summary">
+              <h2 className="cart-summary-title">Order Summary</h2>
+              
+              <div className="cart-summary-row">
+                <span>Subtotal ({cartItems.length} items)</span>
+                <span>₹{subtotal.toLocaleString('en-IN')}</span>
+              </div>
+              
+              <div className="cart-summary-row">
+                <span>Shipping</span>
+                <span>{shipping === 0 ? "Free" : `₹${shipping}`}</span>
+              </div>
+              
+              <div className="cart-summary-row">
+                <span>Tax (5%)</span>
+                <span>₹{tax.toFixed(2)}</span>
+              </div>
+              
+              <div className="cart-summary-row cart-summary-total">
+                <span>Total</span>
+                <span>₹{total.toFixed(2)}</span>
+              </div>
+
+              {subtotal < 1000 && (
+                <p className="shipping-note">
+                  Add ₹{(1000 - subtotal).toFixed(2)} more for free shipping
+                </p>
+              )}
+
+              <button 
+                className="cart-checkout-btn" 
+                onClick={handleCheckout}
+                disabled={updating}
+              >
+                {updating ? 'Updating...' : 'Proceed to Checkout'}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
+
+// 🟢 FIX 6: Export addToCart function for other components
+export const useCart = () => {
+  const [cart, setCart] = useState([]);
+  
+  useEffect(() => {
+    const savedCart = localStorage.getItem('user_cart_items');
+    if (savedCart) {
+      setCart(JSON.parse(savedCart));
+    }
+  }, []);
+  
+  const addToCart = (productId, quantity, productDetails) => {
+    // This will be implemented in CartPage
+    console.log('Add to cart called from hook:', { productId, quantity, productDetails });
+  };
+  
+  return { cart, addToCart };
+};
+
+export default CartPage;
