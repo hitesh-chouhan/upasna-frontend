@@ -54,9 +54,8 @@ const Navbar = () => {
   const [notificationCount, setNotificationCount] = useState(0);
   const [productCategories, setProductCategories] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
 
-  // Auth states - Initialize from localStorage (support both authToken and token)
+  // Auth states - Initialize from localStorage
   const [isLoggedIn, setIsLoggedIn] = useState(() => {
     const token = localStorage.getItem("authToken") || sessionStorage.getItem("authToken") ||
       localStorage.getItem("token") || sessionStorage.getItem("token");
@@ -95,7 +94,7 @@ const Navbar = () => {
     return () => window.removeEventListener("storage", checkAuth);
   }, []);
 
-  // Reusable: fetch badge counts from backend. Uses defensive response parsing.
+  // Reusable: fetch badge counts from backend
   const fetchBadgeCounts = useCallback(async () => {
     const token = localStorage.getItem("token") || localStorage.getItem("adminToken") ||
       sessionStorage.getItem("token") || sessionStorage.getItem("adminToken");
@@ -141,12 +140,12 @@ const Navbar = () => {
     }
   }, []);
 
-  // Run on mount, when isLoggedIn changes, and when user navigates (location change)
+  // Run on mount, when isLoggedIn changes, and when user navigates
   useEffect(() => {
     fetchBadgeCounts();
   }, [isLoggedIn, location.pathname, fetchBadgeCounts]);
 
-  // Global refresh: other components dispatch "badgeUpdate" after cart/wishlist/notification changes
+  // Global refresh: other components dispatch "badgeUpdate"
   useEffect(() => {
     const handler = () => fetchBadgeCounts();
     window.addEventListener("badgeUpdate", handler);
@@ -179,21 +178,35 @@ const Navbar = () => {
   const handleLogout = () => {
     localStorage.removeItem('authToken');
     localStorage.removeItem('userData');
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
     sessionStorage.removeItem('authToken');
     sessionStorage.removeItem('userData');
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
     
     setIsLoggedIn(false);
     setUserData(null);
     setMobileMenuOpen(false);
-    setProfileDropdownOpen(false);
     navigate('/');
   };
 
   // Handle navigation
   const handleNavigation = (path) => {
     setMobileMenuOpen(false);
-    setProfileDropdownOpen(false);
     navigate(path);
+  };
+
+  // Handle login click - Go to login page
+  const handleLoginClick = () => {
+    navigate('/login');
+  };
+
+  // Handle my account click - Go to profile page (only for logged in users)
+  const handleMyAccountClick = () => {
+    if (isLoggedIn) {
+      navigate('/profile');
+    }
   };
 
   // Auto Slide
@@ -248,11 +261,6 @@ const Navbar = () => {
   const toggleMobileDropdown = (e) => {
     e.preventDefault();
     setMobileDropdownOpen(!mobileDropdownOpen);
-  };
-
-  // Toggle profile dropdown
-  const toggleProfileDropdown = () => {
-    setProfileDropdownOpen(!profileDropdownOpen);
   };
 
   // Get user initials for avatar
@@ -312,53 +320,30 @@ const Navbar = () => {
 
         {/* RIGHT SECTION */}
         <div className="nav-right">
-          {/* ACCOUNT SECTION - Changes based on login status */}
-          {isLoggedIn ? (
-            <div className="profile-section desktop-only">
-              <div className="profile-trigger" onClick={toggleProfileDropdown}>
-               
-                <div className="profile-info">
-                  <p className="profile-name">{userData?.name?.split(' ')[0] || 'User'}</p>
-                  <span className="profile-email">My Account</span>
-                </div>
-                <FaChevronDown className={`dropdown-icon ${profileDropdownOpen ? 'rotate' : ''}`} />
-              </div>
-              
-              {/* Profile Dropdown Menu */}
-              {profileDropdownOpen && (
-                <div className="profile-dropdown">
-                  <div className="dropdown-header">
-                    
-                  </div>
-                  <div className="dropdown-menu-items">
-                    <a href="/profile" onClick={() => handleNavigation('/profile')}>
-                      <FaUserAlt /> My Profile
-                    </a>
-                    <a href="/orders" onClick={() => handleNavigation('/orders')}>
-                      <FaUserCircle /> Admin
-                    </a>
-                    <a href="/wishlist" onClick={() => handleNavigation('/wishlist')}>
-                      <FaHeart /> Wishlist
-                    </a>
-                    <div className="dropdown-divider"></div>
-                    <button onClick={handleLogout} className="dropdown-logout">
-                      <FaSignOutAlt /> Logout
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <a href="/login" className="desktop-account-link desktop-only">
-              <div className="account-box">
-                <FaUser />
-                <div>
-                  <p>Account</p>
-                  <span>Login / Register</span>
-                </div>
-              </div>
-            </a>
-          )}
+          {/* ACCOUNT SECTION - Shows Login by default, changes to My Account after login */}
+{!isLoggedIn ? (
+  /* LOGIN - Jab user logged in nahi hai */
+  <div className="desktop-account-link desktop-only" onClick={handleLoginClick}>
+    <div className="account-box" style={{ cursor: 'pointer' }}>
+      <FaUser />
+      <div>
+        <p>Account</p>
+        <span>Login</span>  {/* Yeh "Login" dikhega */}
+      </div>
+    </div>
+  </div>
+) : (
+  /* MY ACCOUNT - Jab user logged in hai */
+  <div className="desktop-account-link desktop-only" onClick={handleMyAccountClick}>
+    <div className="account-box" style={{ cursor: 'pointer' }}>
+      <FaUser />
+      <div>
+        <p>My Account</p>  {/* Login ke baad "My Account" dikhega */}
+        <span>{userData?.name?.split(' ')[0] || 'User'}</span>
+      </div>
+    </div>
+  </div>
+)}
 
           {/* Notification Icon */}
           <a href="/notifications" className="notification-link">
@@ -456,33 +441,59 @@ const Navbar = () => {
           }} />
         </div>
 
-        {/* Mobile Account Section - Changes based on login */}
-        {isLoggedIn ? (
-          <div className="mobile-user-section">
-            <div className="mobile-user-info">
-              <div className="mobile-avatar">
-                {userData?.avatar ? (
-                  <img src={userData.avatar} alt={userData.name} />
-                ) : (
-                  <span>{getUserInitials()}</span>
-                )}
-              </div>
+        {/* Mobile Account Section - Shows Login by default, My Account after login */}
+        {!isLoggedIn ? (
+          /* LOGIN - Default state */
+          <div className="mobile-account-link" onClick={handleLoginClick}>
+            <div className="mobile-account" style={{ cursor: 'pointer' }}>
+              <FaUser />
               <div>
-                <p className="mobile-user-name">{userData?.name || 'User'}</p>
-                <p className="mobile-user-email">{userData?.email || ''}</p>
+                <p>Account</p>
+                <span>Login</span>
               </div>
             </div>
           </div>
         ) : (
-          <a href="/login" className="mobile-account-link">
-            <div className="mobile-account">
-              <FaUser />
-              <div>
-                <p>Account</p>
-                <span>Login / Register</span>
+          /* MY ACCOUNT - After login */
+          <>
+            <div className="mobile-account-link" onClick={handleMyAccountClick}>
+              <div className="mobile-account" style={{ cursor: 'pointer' }}>
+                <FaUser />
+                <div>
+                  <p>My Account</p>
+                  <span>{userData?.name?.split(' ')[0] || 'User'}</span>
+                </div>
               </div>
             </div>
-          </a>
+            {/* Additional user info for logged in users */}
+            <div className="mobile-user-info-mini" style={{
+              padding: '10px 20px',
+              backgroundColor: '#f5f5f5',
+              margin: '0 15px 15px 15px',
+              borderRadius: '10px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px'
+            }}>
+              <div className="mobile-avatar-small" style={{
+                width: '30px',
+                height: '30px',
+                borderRadius: '50%',
+                backgroundColor: '#868D3B',
+                color: 'white',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: 'bold'
+              }}>
+                {getUserInitials()}
+              </div>
+              <div>
+                <p style={{ fontWeight: '600', margin: 0 }}>{userData?.name || 'User'}</p>
+                <p style={{ fontSize: '12px', color: '#666', margin: 0 }}>{userData?.email || ''}</p>
+              </div>
+            </div>
+          </>
         )}
 
         <ul className="mobile-links">

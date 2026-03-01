@@ -1,3 +1,4 @@
+// src/component/api/axiosinstance.js
 import axios from 'axios';
 
 // Create axios instance
@@ -17,7 +18,7 @@ axiosInstance.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-    console.log('🚀 Request:', config.method.toUpperCase(), config.url);
+    console.log('🚀 Request:', config.method?.toUpperCase(), config.url);
     return config;
   },
   (error) => {
@@ -37,7 +38,45 @@ function onRefreshed(newToken) {
   refreshSubscribers = [];
 }
 
-function clearAndRedirect() {
+// Modified function - Public URLs ke liye redirect nahi karega
+function handleUnauthorized(originalRequest) {
+  // Public URLs ki list - yahan sab public routes add karein
+  const publicUrls = [
+    '/products',
+    '/product',
+    '/ghee',
+    '/oil',
+    '/masala',
+    '/traditional-process',
+    '/labreport',
+    '/photospage',
+    '/about',
+    '/contact',
+    '/auth/login',
+    '/auth/register',
+    '/GheeCategory',
+    '/OilCategory',
+    '/MasalaCategory',
+    '/notifications',
+    '/wishlist'
+  ];
+  
+  // Check if current URL is public
+  const isPublicUrl = publicUrls.some(url => originalRequest.url?.includes(url));
+  
+  if (isPublicUrl) {
+    // Public route - sirf token clear karo, redirect mat karo
+    console.log('⚠️ Public route 401 - Clearing tokens but not redirecting');
+    localStorage.removeItem('token');
+    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('user');
+    localStorage.removeItem('adminToken');
+    delete axiosInstance.defaults.headers.common['Authorization'];
+    return;
+  }
+  
+  // Protected route - redirect to login
+  console.log('🔄 Protected route 401 - Redirecting to login');
   localStorage.clear();
   delete axiosInstance.defaults.headers.common['Authorization'];
   window.location.href = '/login';
@@ -57,14 +96,15 @@ axiosInstance.interceptors.response.use(
       return Promise.reject(error);
     }
 
+    // Agar refresh token URL hai ya retry ho chuka hai
     if (originalRequest._skipRefresh || originalRequest._retry || originalRequest.url?.includes('/auth/refresh')) {
-      clearAndRedirect();
+      handleUnauthorized(originalRequest);
       return Promise.reject(error);
     }
 
     const refreshToken = localStorage.getItem('refreshToken');
     if (!refreshToken) {
-      clearAndRedirect();
+      handleUnauthorized(originalRequest);
       return Promise.reject(error);
     }
 
@@ -90,7 +130,7 @@ axiosInstance.interceptors.response.use(
         })
         .catch((err) => {
           console.error('❌ Refresh failed:', err?.response?.data?.message || err.message);
-          clearAndRedirect();
+          handleUnauthorized(originalRequest);
           return Promise.reject(err || error);
         })
         .finally(() => {
@@ -141,13 +181,13 @@ export const getUser = () => {
 };
 
 export const isAuthenticated = () => {
-  return !!localStorage.getItem('token');
+  return !!localStorage.getItem('token') || !!localStorage.getItem('adminToken');
 };
 
 export const logout = () => {
   localStorage.clear();
   delete axiosInstance.defaults.headers.common['Authorization'];
-  window.location.href = '/login';
+  window.location.href = '/'; // Home page par bhejo, login par nahi
 };
 
 export default axiosInstance;

@@ -117,7 +117,7 @@ const ContactPage = () => {
               </div>
               <div className="info-item">
                 <FaEnvelope className="icon" />
-                <span>info@kasutam.com</span>
+                <span>infoUpasnafarm.com</span>
               </div>
             </div>
           </div>

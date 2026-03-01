@@ -69,9 +69,17 @@ const CartPage = () => {
       }));
 
       setCartItems(mapped);
+      
+      // Save to localStorage whenever cart is fetched
+      if (mapped.length > 0) {
+        localStorage.setItem("user_cart_items", JSON.stringify(mapped));
+      } else {
+        localStorage.removeItem("user_cart_items");
+      }
     } catch (err) {
       console.error("Error fetching cart:", err);
       setCartItems([]);
+      localStorage.removeItem("user_cart_items");
     } finally {
       setLoading(false);
     }
@@ -92,14 +100,21 @@ const CartPage = () => {
 
     setUpdating(true);
     // Optimistic UI
-    setCartItems((prev) => prev.map((i) => (i.id === productId ? { ...i, quantity: newQuantity } : i)));
+    const updatedItems = cartItems.map((i) => 
+      i.id === productId ? { ...i, quantity: newQuantity } : i
+    );
+    setCartItems(updatedItems);
+    
+    // Update localStorage immediately for better UX
+    localStorage.setItem("user_cart_items", JSON.stringify(updatedItems));
+    
     try {
       await axiosInstance.put("/cart", { productId, quantity: newQuantity });
-      await fetchCart();
+      await fetchCart(); // Refresh from server
       window.dispatchEvent(new Event("badgeUpdate"));
     } catch (err) {
       console.error("Error updating quantity:", err);
-      await fetchCart();
+      await fetchCart(); // Revert to server state
       alert("Failed to update quantity. Please try again.");
     } finally {
       setUpdating(false);
@@ -110,7 +125,16 @@ const CartPage = () => {
     setUpdating(true);
     try {
       await axiosInstance.delete(`/cart/${productId}`);
-      setCartItems((prev) => prev.filter((i) => i.id !== productId));
+      const updatedItems = cartItems.filter((i) => i.id !== productId);
+      setCartItems(updatedItems);
+      
+      // Update localStorage
+      if (updatedItems.length > 0) {
+        localStorage.setItem("user_cart_items", JSON.stringify(updatedItems));
+      } else {
+        localStorage.removeItem("user_cart_items");
+      }
+      
       window.dispatchEvent(new Event("badgeUpdate"));
     } catch (err) {
       console.error("Error removing item:", err);
@@ -128,6 +152,7 @@ const CartPage = () => {
     try {
       await Promise.allSettled(cartItems.map((i) => axiosInstance.delete(`/cart/${i.id}`)));
       setCartItems([]);
+      localStorage.removeItem("user_cart_items");
       window.dispatchEvent(new Event("badgeUpdate"));
     } catch (err) {
       console.error("Error clearing cart:", err);
@@ -141,12 +166,17 @@ const CartPage = () => {
     navigate(-1);
   };
 
-  // Handle checkout
+  // Handle checkout - Save to localStorage and navigate
   const handleCheckout = () => {
     if (cartItems.length === 0) {
       alert('Your cart is empty');
       return;
     }
+    
+    // Double-check that items are saved to localStorage
+    localStorage.setItem("user_cart_items", JSON.stringify(cartItems));
+    
+    // Navigate to checkout
     navigate('/checkout');
   };
 

@@ -5,7 +5,7 @@ import "../../assets/css/login.css";
 import { 
   FiMail, FiLock, FiUser, FiEye, FiEyeOff, 
   FiLogIn, FiArrowRight, FiX, FiAlertCircle, FiCheckCircle,
-  FiKey, FiArrowLeft
+  FiKey, FiArrowLeft, FiShield, FiCalendar, FiUsers, FiPhone
 } from "react-icons/fi";
 
 const Login = () => {
@@ -427,6 +427,11 @@ const Login = () => {
     setShowForgotModal(true);
   };
 
+  // Handle Admin Button Click
+  const handleAdminClick = () => {
+navigate('/admin/dashboard');
+  };
+
   return (
     <div className="login-section">
       <div className="login-container">
@@ -435,6 +440,35 @@ const Login = () => {
           <div className="branding-content">
             <h1 className="branding-title">Welcome Back!</h1>
             <p className="branding-subtitle">Your favorite products are waiting for you</p>
+            
+            <div className="branding-features">
+              <div className="feature-item">
+                <div className="feature-icon">🛒</div>
+                <div className="feature-text">
+                  <h4>Easy Shopping</h4>
+                  <p>Browse and order with ease</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <div className="feature-icon">🚚</div>
+                <div className="feature-text">
+                  <h4>Fast Delivery</h4>
+                  <p>Get your products quickly</p>
+                </div>
+              </div>
+              <div className="feature-item">
+                <div className="feature-icon">💯</div>
+                <div className="feature-text">
+                  <h4>Quality Assured</h4>
+                  <p>100% authentic products</p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="branding-testimonial">
+              <p>"Best shopping experience! Great quality products and excellent customer service."</p>
+              <span>- Happy Customer</span>
+            </div>
           </div>
         </div>
 
@@ -453,7 +487,7 @@ const Login = () => {
 
           {/* Messages */}
           {apiError && (
-            <div style={{
+            <div className="error-message-container" style={{
               backgroundColor: '#f8d7da',
               color: '#721c24',
               padding: '15px',
@@ -469,7 +503,7 @@ const Login = () => {
           )}
           
           {apiSuccess && (
-            <div style={{
+            <div className="success-message-container" style={{
               backgroundColor: '#d4edda',
               color: '#155724',
               padding: '15px',
@@ -539,15 +573,7 @@ const Login = () => {
                 <button 
                   type="button" 
                   onClick={openForgotModal}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#667eea',
-                    cursor: 'pointer',
-                    fontSize: '14px',
-                    textDecoration: 'underline',
-                    padding: 0
-                  }}
+                  className="forgot-password"
                 >
                   Forgot Password?
                 </button>
@@ -559,6 +585,41 @@ const Login = () => {
                 disabled={loading}
               >
                 {loading ? "Signing in..." : <><FiLogIn /> Sign In</>}
+              </button>
+
+              {/* Admin Button - Below Sign In */}
+              <button
+                type="button"
+                onClick={handleAdminClick}
+                className="admin-btn"
+                style={{
+                  background: 'transparent',
+                  border: '2px solid #868D3B',
+                  color: '#868D3B',
+                  padding: '12px',
+                  borderRadius: '40px',
+                  fontWeight: '600',
+                  fontSize: '15px',
+                  cursor: 'pointer',
+                  transition: 'all 0.3s ease',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '10px',
+                  marginTop: '10px',
+                  width: '100%'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.background = '#868D3B';
+                  e.target.style.color = 'white';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.background = 'transparent';
+                  e.target.style.color = '#868D3B';
+                }}
+              >
+                <FiShield size={18} />
+                Admin Login
               </button>
             </form>
           ) : (
@@ -724,7 +785,7 @@ const Login = () => {
 
       {/* Forgot Password Modal */}
       {showForgotModal && (
-        <div style={{
+        <div className="modal-overlay" style={{
           position: 'fixed',
           top: 0,
           left: 0,
@@ -736,7 +797,7 @@ const Login = () => {
           alignItems: 'center',
           zIndex: 1000
         }}>
-          <div style={{
+          <div className="modal-content" style={{
             backgroundColor: 'white',
             borderRadius: '10px',
             padding: '30px',
@@ -873,7 +934,7 @@ const Login = () => {
                   style={{
                     flex: 1,
                     padding: '12px',
-                    backgroundColor: '#667eea',
+                    backgroundColor: '#868D3B',
                     color: 'white',
                     border: 'none',
                     borderRadius: '5px',
@@ -893,7 +954,7 @@ const Login = () => {
 
       {/* Reset Password Modal */}
       {showResetModal && (
-        <div style={{
+        <div className="modal-overlay" style={{
           position: 'fixed',
           top: 0,
           left: 0,
@@ -905,7 +966,7 @@ const Login = () => {
           alignItems: 'center',
           zIndex: 1000
         }}>
-          <div style={{
+          <div className="modal-content" style={{
             backgroundColor: 'white',
             borderRadius: '10px',
             padding: '30px',
@@ -942,7 +1003,7 @@ const Login = () => {
                 border: 'none',
                 fontSize: '16px',
                 cursor: 'pointer',
-                color: '#667eea',
+                color: '#868D3B',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '5px'

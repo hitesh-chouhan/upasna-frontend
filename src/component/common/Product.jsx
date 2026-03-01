@@ -271,55 +271,88 @@ const ShopNowSection = () => {
     }, 3000);
   };
 
-  // Handle Buy Now click
-  const handleBuyNow = (product) => {
-    const existingCart = JSON.parse(localStorage.getItem('cart')) || [];
-    const existingProductIndex = existingCart.findIndex(item => item.id === product.id);
-    
-    if (existingProductIndex !== -1) {
-      existingCart[existingProductIndex].quantity += 1;
-    } else {
-      existingCart.push({
-        id: product.id,
-        name: product.name,
-        price: product.price,
-        originalPrice: product.originalPrice,
-        image: product.image,
-        quantity: 1
-      });
-    }
-    
-    localStorage.setItem('cart', JSON.stringify(existingCart));
-    alert(`${product.name} added to cart!`);
-    navigate('/cart');
-  };
-
-  // Add to Cart: POST /cart/add, require auth, dispatch badgeUpdate
-  const handleAddToCart = async (item) => {
+  // MODIFIED: Handle Buy Now - Go directly to checkout
+  const handleBuyNow = async (product) => {
     const token = localStorage.getItem("token") || localStorage.getItem("authToken") ||
       sessionStorage.getItem("token") || sessionStorage.getItem("adminToken");
+    
     if (!token) {
       navigate("/login");
       return;
     }
-    const productId = item._id ?? item.originalApiId ?? item.id;
-    const numericId = typeof productId === "string" ? parseInt(String(productId).replace(/\D/g, ""), 10) : Number(productId);
-    if (!numericId || isNaN(numericId)) {
-      alert("Could not add this product to cart.");
-      return;
-    }
+
     try {
+      // Get the product ID
+      const productId = product._id ?? product.originalApiId ?? product.id;
+      const numericId = typeof productId === "string" ? parseInt(String(productId).replace(/\D/g, ""), 10) : Number(productId);
+      
+      if (!numericId || isNaN(numericId)) {
+        alert("Could not process this product.");
+        return;
+      }
+
+      // First, add to cart via API
       const res = await axiosInstance.post("/cart/add", { productId: numericId, quantity: 1 });
+      
       if (res.status === 200 || res.status === 201) {
-        console.log("Added to cart:", item.name);
-        alert("Added to cart!");
+        console.log("Added to cart:", product.name);
+        
+        // Fetch the updated cart to get the complete product details
+        const cartResponse = await axiosInstance.get("/cart");
+        
+        // Create a checkout item with the product data
+        const checkoutItem = {
+          id: numericId,
+          name: product.name,
+          price: parseFloat(product.price.replace(/[₹,]/g, '')),
+          quantity: 1,
+          image: product.image,
+          packSize: "500g", // Default pack size, adjust as needed
+          stock: product.stock || 10
+        };
+
+        // Save to localStorage for checkout
+        localStorage.setItem("user_cart_items", JSON.stringify([checkoutItem]));
+        
+        // Update cart badge
         window.dispatchEvent(new Event("badgeUpdate"));
+        
+        // Navigate directly to checkout
+        navigate('/checkout');
       }
     } catch (err) {
-      console.error("Add to cart failed:", err);
-      alert(err.response?.data?.message || "Failed to add to cart");
+      console.error("Buy now failed:", err);
+      alert(err.response?.data?.message || "Failed to process. Please try again.");
     }
   };
+
+// Add to Cart: POST /cart/add, require auth, dispatch badgeUpdate, then go to cart
+const handleAddToCart = async (item) => {
+  const token = localStorage.getItem("token") || localStorage.getItem("authToken") ||
+    sessionStorage.getItem("token") || sessionStorage.getItem("adminToken");
+  if (!token) {
+    navigate("/login");
+    return;
+  }
+  const productId = item._id ?? item.originalApiId ?? item.id;
+  const numericId = typeof productId === "string" ? parseInt(String(productId).replace(/\D/g, ""), 10) : Number(productId);
+  if (!numericId || isNaN(numericId)) {
+    alert("Could not add this product to cart.");
+    return;
+  }
+  try {
+    const res = await axiosInstance.post("/cart/add", { productId: numericId, quantity: 1 });
+    if (res.status === 200 || res.status === 201) {
+      console.log("Added to cart:", item.name);
+      // Remove alert and navigate to cart page
+      window.dispatchEvent(new Event("badgeUpdate"));
+      navigate('/cart'); // Directly go to cart page
+    }
+  } catch (err) {
+    console.error("Add to cart failed:", err);
+    alert(err.response?.data?.message || "Failed to add to cart");
+  }
+};
 
   // Auto-scroll effect
   useEffect(() => {

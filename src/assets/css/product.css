@@ -348,11 +348,12 @@ body {
   padding: 8px 18px;
   border-radius: 6px;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 10px;
   letter-spacing: 0.5px;
   cursor: pointer;
   flex: 1;
   min-width: 0;
+  height:43px;
   max-width: 150px;
   text-transform: uppercase;
   transition: all 0.25s ease;

@@ -1,7 +1,7 @@
 // OrderManagement.jsx - Complete with API Integration
 import React, { useState, useEffect } from 'react';
 import './Order.css';
-import axios from '../api/axiosinstance'; // Axios instance with baseURL + token
+import axiosInstance, { getUser, getToken, isAuthenticated } from '../api/axiosinstance';
 
 const OrderManagement = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -17,6 +17,8 @@ const OrderManagement = () => {
     pendingOrders: 0,
     completedOrders: 0
   });
+  const [monthlyTrends, setMonthlyTrends] = useState([]);
+  const [userRole, setUserRole] = useState(null);
 
   const [updatingOrderId, setUpdatingOrderId] = useState(null);
   const [trackingOrderId, setTrackingOrderId] = useState(null);
@@ -34,6 +36,33 @@ const OrderManagement = () => {
     { value: 'CANCELLED', label: 'Cancelled' },
   ];
   const rowsOptions = [5, 10, 25, 50];
+
+  // Check user authentication and role on component mount
+  useEffect(() => {
+    const checkAuth = () => {
+      const token = getToken();
+      const user = getUser();
+      
+      console.log('Auth Check:', {
+        isAuthenticated: !!token,
+        user: user,
+        role: user?.role
+      });
+
+      if (!token) {
+        setError('Please login to view orders');
+        setLoading(false);
+        return false;
+      }
+
+      setUserRole(user?.role || null);
+      return true;
+    };
+
+    if (checkAuth()) {
+      fetchOrders();
+    }
+  }, []);
 
   // Get current month in YYYY-MM format
   const getCurrentMonth = () => {
@@ -55,79 +84,146 @@ const OrderManagement = () => {
     return status.charAt(0) + status.slice(1).toLowerCase();
   };
 
+  // Calculate stats from orders (fallback when admin APIs fail)
+  const calculateStatsFromOrders = (ordersList) => {
+    return {
+      totalOrders: ordersList.length,
+      totalRevenue: ordersList.reduce((sum, order) => sum + (order.amount || 0), 0),
+      pendingOrders: ordersList.filter(o => 
+        ['CREATED', 'CONFIRMED', 'SHIPPED'].includes(o.orderStatus)
+      ).length,
+      completedOrders: ordersList.filter(o => 
+        ['DELIVERED'].includes(o.orderStatus)
+      ).length
+    };
+  };
+
   // Fetch orders + overview from API
-  useEffect(() => {
-    const fetchOrders = async () => {
-      try {
-        setLoading(true);
-        setError(null);
+  const fetchOrders = async () => {
+    try {
+      setLoading(true);
+      setError(null);
 
-        const [ordersRes, overviewRes] = await Promise.all([
-          axios.get('/order/all'),
-          axios.get('/order/orders-overview'),
-        ]);
+      const currentMonth = getCurrentMonth();
+      console.log('Fetching orders for month:', currentMonth);
+      
+      // Always fetch orders first
+      const ordersRes = await axiosInstance.get('/order/all');
+      console.log('Orders Response:', ordersRes.data);
 
-        const rawOrders = Array.isArray(ordersRes.data?.data)
-          ? ordersRes.data.data
+      const rawOrders = Array.isArray(ordersRes.data?.data)
+        ? ordersRes.data.data
+        : Array.isArray(ordersRes.data) 
+          ? ordersRes.data 
           : [];
 
-        const mappedOrders = rawOrders.map((order) => ({
-          id: order.orderId,
-          buyerName: order.buyerName || 'N/A',
-          buyerEmail: order.email || 'N/A',
-          amount: order.orderAmount || 0,
-          orderStatus: order.orderStatus || 'CREATED',
-          paymentStatus: order.paymentStatus || 'PENDING',
-          createdAt: order.date,
-        }));
+      const mappedOrders = rawOrders.map((order) => ({
+        id: order.orderId || order.id,
+        buyerName: order.buyerName || order.customerName || 'N/A',
+        buyerEmail: order.email || order.customerEmail || 'N/A',
+        amount: order.orderAmount || order.totalAmount || 0,
+        orderStatus: order.orderStatus || 'CREATED',
+        paymentStatus: order.paymentStatus || 'PENDING',
+        createdAt: order.date || order.createdAt,
+      }));
 
-        setOrders(mappedOrders);
+      setOrders(mappedOrders);
 
-        const overview = overviewRes.data?.data || {};
-        setStats((prev) => ({
-          ...prev,
-          totalOrders: overview.totalOrders ?? mappedOrders.length,
-          totalRevenue: overview.totalRevenue ?? 0,
-        }));
+      // Calculate basic stats from orders
+      const calculatedStats = calculateStatsFromOrders(mappedOrders);
+      setStats(calculatedStats);
 
-        if (mappedOrders.length === 0) {
-          setError('No orders found.');
-        }
-      } catch (err) {
-        console.error('Error fetching orders:', err);
-        
-        if (err.response) {
-          if (err.response.status === 401) {
-            setError('Authentication failed. Please log in again.');
-          } else if (err.response.status === 403) {
-            setError('');
-          } else {
-            setError(`API Error: ${err.response.status} - ${err.response.statusText}`);
+      // Try to fetch admin stats if user is admin
+      if (userRole === 'admin' || userRole === 'ADMIN') {
+        try {
+          console.log('User is admin, fetching admin stats...');
+          
+          const [overviewRes, trendsRes] = await Promise.all([
+            axiosInstance.get('/admin/dashboard/orders-overview', {
+              params: { month: currentMonth }
+            }).catch(err => {
+              console.warn('Failed to fetch overview:', err.message);
+              return null;
+            }),
+            axiosInstance.get('/admin/dashboard/monthly-trends')
+              .catch(err => {
+                console.warn('Failed to fetch trends:', err.message);
+                return null;
+              })
+          ]);
+
+          // Update stats with admin data if available
+          if (overviewRes?.data?.data) {
+            const overview = overviewRes.data.data;
+            setStats({
+              totalOrders: overview.totalOrders ?? calculatedStats.totalOrders,
+              totalRevenue: overview.totalRevenue ?? calculatedStats.totalRevenue,
+              pendingOrders: overview.pendingOrders ?? calculatedStats.pendingOrders,
+              completedOrders: overview.completedOrders ?? calculatedStats.completedOrders
+            });
           }
-        } else if (err.request) {
-          setError('Network error. Please check your connection.');
-        } else {
-          setError('Failed to load orders.');
-        }
-        setOrders([]);
-      } finally {
-        setLoading(false);
-      }
-    };
 
-    fetchOrders();
-  }, []); // Empty dependency array means fetch once on mount
+          // Update trends if available
+          if (trendsRes?.data?.data) {
+            setMonthlyTrends(trendsRes.data.data);
+          }
+
+        } catch (adminErr) {
+          console.warn('Admin APIs failed, using calculated stats:', adminErr.message);
+          // Keep using calculated stats
+        }
+      } else {
+        console.log('User is not admin (role:', userRole, '), skipping admin APIs');
+      }
+
+      if (mappedOrders.length === 0) {
+        setError('No orders found.');
+      }
+
+    } catch (err) {
+      console.error('Error fetching orders:', err);
+      
+      if (err.response) {
+        if (err.response.status === 401) {
+          setError('Authentication failed. Please log in again.');
+          setTimeout(() => {
+            window.location.href = '/login';
+          }, 2000);
+        } else if (err.response.status === 403) {
+          setError('Access denied. You do not have permission to view orders.');
+        } else {
+          setError(`API Error: ${err.response.status} - ${err.response.data?.message || err.response.statusText}`);
+        }
+      } else if (err.request) {
+        setError('Network error. Please check your connection.');
+      } else {
+        setError('Failed to load orders.');
+      }
+      setOrders([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Update order status
   const handleStatusChange = async (id, newStatus) => {
     try {
       setUpdatingOrderId(id);
-      await axios.patch(`/order/${id}/status`, { status: newStatus });
+      await axiosInstance.patch(`/order/${id}/status`, { status: newStatus });
+      
+      // Update local state
       setOrders((prev) =>
         prev.map((order) =>
           order.id === id ? { ...order, orderStatus: newStatus } : order
         )
       );
+
+      // Recalculate stats
+      const updatedOrders = orders.map(o => 
+        o.id === id ? { ...o, orderStatus: newStatus } : o
+      );
+      setStats(calculateStatsFromOrders(updatedOrders));
+
     } catch (err) {
       console.error('Error updating order status:', err);
       setError('Failed to update order status.');
@@ -140,14 +236,17 @@ const OrderManagement = () => {
   const handlePaymentStatus = async (id) => {
     try {
       setUpdatingOrderId(id);
-      await axios.patch(`/order/${id}/payment-status`, {
+      await axiosInstance.patch(`/order/${id}/payment-status`, {
         paymentStatus: 'PAID',
       });
+      
+      // Update local state
       setOrders((prev) =>
         prev.map((order) =>
           order.id === id ? { ...order, paymentStatus: 'PAID' } : order
         )
       );
+
     } catch (err) {
       console.error('Error updating payment status:', err);
       setError('Failed to update payment status.');
@@ -164,7 +263,7 @@ const OrderManagement = () => {
       setTrackError('');
       setIsTrackModalOpen(true);
 
-      const res = await axios.get(`/order/${id}/track`);
+      const res = await axiosInstance.get(`/order/${id}/track`);
       setTrackData(res.data?.data || res.data);
     } catch (err) {
       console.error('Error tracking order:', err);
@@ -219,18 +318,47 @@ const OrderManagement = () => {
         <div className="title-section">
           <h1 className="order-title">ORDER MANAGEMENT</h1>
           {error && <span className="error-message">{error}</span>}
+          {userRole && (
+            <span className="role-badge" style={{ marginLeft: '10px', fontSize: '12px', color: '#666' }}>
+              Role: {userRole}
+            </span>
+          )}
         </div>
         <div className="order-stats">
           <div className="stat-card">
             <span className="stat-label">Total Orders</span>
-            <span className="stat-value">{stats.totalOrders || filteredOrders.length}</span>
+            <span className="stat-value">{stats.totalOrders}</span>
           </div>
           <div className="stat-card">
             <span className="stat-label">Revenue</span>
-            <span className="stat-value">₹{stats.totalRevenue || '0'}</span>
+            <span className="stat-value">₹{stats.totalRevenue.toLocaleString()}</span>
+          </div>
+          <div className="stat-card">
+            <span className="stat-label">Pending</span>
+            <span className="stat-value">{stats.pendingOrders}</span>
+          </div>
+          <div className="stat-card">
+            <span className="stat-label">Completed</span>
+            <span className="stat-value">{stats.completedOrders}</span>
           </div>
         </div>
       </div>
+
+      {/* Monthly Trends - Only show if user is admin and trends exist */}
+      {userRole === 'admin' && monthlyTrends.length > 0 && (
+        <div className="trends-section" style={{ margin: '20px 0', padding: '15px', background: '#f8f9fa', borderRadius: '8px' }}>
+          <h3 style={{ marginBottom: '10px' }}>Monthly Trends</h3>
+          <div className="trends-container" style={{ display: 'flex', gap: '15px', overflowX: 'auto' }}>
+            {monthlyTrends.map((trend, index) => (
+              <div key={index} className="trend-card" style={{ minWidth: '150px', padding: '10px', background: 'white', borderRadius: '6px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+                <div style={{ fontWeight: 'bold' }}>{trend.month || `Month ${index + 1}`}</div>
+                <div>Orders: {trend.orderCount || 0}</div>
+                <div>Revenue: ₹{(trend.revenue || 0).toLocaleString()}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Search and Filter Bar */}
       <div className="search-filter-bar">
@@ -286,7 +414,7 @@ const OrderManagement = () => {
           <tbody>
             {paginatedOrders.length === 0 ? (
               <tr>
-                <td colSpan="5" className="no-data">
+                <td colSpan="7" className="no-data">
                   <div className="empty-state">
                     <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#F7C948" strokeWidth="1">
                       <circle cx="12" cy="12" r="10"/>
@@ -342,8 +470,9 @@ const OrderManagement = () => {
                     <button
                       className="action-btn secondary"
                       onClick={() => handleTrackOrder(order.id)}
+                      disabled={trackLoading}
                     >
-                      Track
+                      {trackLoading ? '...' : 'Track'}
                     </button>
                   </td>
                 </tr>
@@ -367,7 +496,7 @@ const OrderManagement = () => {
               className="rows-dropdown"
             >
               {rowsOptions.map(option => (
-                <option key={option} value={option}>{option} ▼</option>
+                <option key={option} value={option}>{option}</option>
               ))}
             </select>
           </div>
@@ -395,11 +524,13 @@ const OrderManagement = () => {
           </div>
         </div>
       )}
+
+      {/* Track Order Modal */}
       {isTrackModalOpen && (
         <div className="modal-backdrop" onClick={() => setIsTrackModalOpen(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>Order Tracking #{trackingOrderId || trackData?.id}</h2>
+              <h2>Order Tracking #{trackingOrderId}</h2>
               <button className="modal-close" onClick={() => setIsTrackModalOpen(false)}>
                 ×
               </button>
@@ -408,7 +539,7 @@ const OrderManagement = () => {
               {trackLoading && <p>Loading tracking details...</p>}
               {trackError && <p className="error-message">{trackError}</p>}
               {!trackLoading && !trackError && trackData && (
-                <pre className="track-json">
+                <pre className="track-json" style={{ background: '#f5f5f5', padding: '15px', borderRadius: '5px', overflow: 'auto' }}>
                   {JSON.stringify(trackData, null, 2)}
                 </pre>
               )}

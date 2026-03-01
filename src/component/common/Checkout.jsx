@@ -3,24 +3,53 @@ import { useNavigate } from "react-router-dom";
 import "../../assets/css/cart.css";
 import axiosInstance from "../api/axiosinstance";
 
+// Import fallback images
+import image7 from "../../assets/image/image8.webp";
+
 const Checkout = () => {
   const navigate = useNavigate();
   const [cartItems, setCartItems] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [placing, setPlacing] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem("user_cart_items");
-    if (saved) {
+    // Load cart items from localStorage
+    const loadCartItems = () => {
       try {
-        setCartItems(JSON.parse(saved));
-      } catch {
-        setCartItems([]);
+        const saved = localStorage.getItem("user_cart_items");
+        console.log("Saved cart items:", saved); // Debug log
+        
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          console.log("Parsed cart items:", parsed); // Debug log
+          
+          if (parsed.length > 0) {
+            setCartItems(parsed);
+          } else {
+            // If empty array, redirect to cart
+            alert("Your cart is empty. Please add items to cart first.");
+            navigate("/cart");
+          }
+        } else {
+          // If no items in localStorage, redirect to cart
+          alert("Your cart is empty. Please add items to cart first.");
+          navigate("/cart");
+        }
+      } catch (error) {
+        console.error("Error loading cart items:", error);
+        alert("Error loading cart. Please try again.");
+        navigate("/cart");
+      } finally {
+        setLoading(false);
       }
-    }
-  }, []);
+    };
 
+    loadCartItems();
+  }, [navigate]);
+
+  // Calculate totals
   const subtotal = cartItems.reduce(
-    (sum, item) => sum + (item.price || 0) * (item.quantity || 0),
+    (sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 0),
     0
   );
   const shipping = subtotal > 1000 ? 0 : 99;
@@ -40,12 +69,18 @@ const Checkout = () => {
         quantity: item.quantity || 1,
       }));
 
+      console.log("Placing order with items:", items); // Debug log
+
       const res = await axiosInstance.post("/order", { items });
       console.log("Order placed:", res.data);
+      
       alert("Order placed successfully!");
 
+      // Clear cart data
       localStorage.removeItem("user_cart_items");
       window.dispatchEvent(new Event("badgeUpdate"));
+      
+      // Navigate to profile or orders page
       navigate("/profile");
     } catch (err) {
       console.error("Error placing order:", err);
@@ -59,16 +94,37 @@ const Checkout = () => {
     navigate("/cart");
   };
 
-  return (
-    <section className="cart-section">
-      <div className="cart-container">
-        <button className="cart-close-btn" onClick={handleBackToCart}>
-          ×
-        </button>
+  // New function to handle close button - go back to previous page
+  const handleClose = () => {
+    navigate(-1); // This will go back to the previous page in history
+  };
 
-        <h1 className="cart-title">Checkout</h1>
+  // Show loading state
+  if (loading) {
+    return (
+      <section className="cart-section">
+        <div className="cart-container">
+          <button className="cart-close-btn" onClick={handleClose}>
+            ×
+          </button>
+          <div className="loading-container">
+            <div className="loading-spinner"></div>
+            <p>Loading checkout...</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
-        {cartItems.length === 0 ? (
+  // Show empty state
+  if (cartItems.length === 0) {
+    return (
+      <section className="cart-section">
+        <div className="cart-container">
+          <button className="cart-close-btn" onClick={handleClose}>
+            ×
+          </button>
+          <h1 className="cart-title">Checkout</h1>
           <div className="cart-empty">
             <div className="empty-cart-icon">🛒</div>
             <p>Your cart is empty</p>
@@ -76,60 +132,105 @@ const Checkout = () => {
               Continue Shopping
             </button>
           </div>
-        ) : (
-          <div className="cart-layout">
-            <div className="cart-items-column">
-              <div className="cart-items">
-                {cartItems.map((item, index) => (
-                  <div key={item.id} className="cart-item">
-                    <div className="cart-item-number">
-                      <span className="item-circle">{index + 1}</span>
-                    </div>
-                    <div className="cart-item-details">
-                      <h3 className="cart-item-name">{item.name}</h3>
-                      <p className="cart-item-pack">Qty: {item.quantity}</p>
-                      <div className="cart-item-price">
-                        ₹{((item.price || 0) * (item.quantity || 0)).toLocaleString("en-IN")}
-                      </div>
+        </div>
+      </section>
+    );
+  }
+
+  // Main checkout display
+  return (
+    <section className="cart-section">
+      <div className="cart-container">
+        <button className="cart-close-btn" onClick={handleClose}>
+          ×
+        </button>
+
+        <h1 className="cart-title">Checkout</h1>
+
+        <div className="cart-layout">
+          {/* Cart Items Column */}
+          <div className="cart-items-column">
+            <div className="cart-items">
+              {cartItems.map((item, index) => (
+                <div key={item.id || index} className="cart-item">
+                  <div className="cart-item-number">
+                    <span className="item-circle">{index + 1}</span>
+                  </div>
+                  <div className="cart-item-image">
+                    <img 
+                      src={item.image || image7} 
+                      alt={item.name || "Product"}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = image7;
+                      }}
+                    />
+                  </div>
+                  <div className="cart-item-details">
+                    <h3 className="cart-item-name">{item.name || "Product"}</h3>
+                    <p className="cart-item-pack">
+                      {item.packSize ? `Pack: ${item.packSize}` : `Quantity: ${item.quantity}`}
+                    </p>
+                    <div className="cart-item-price">
+                      ₹{(item.price || 0).toLocaleString('en-IN')} × {item.quantity}
                     </div>
                   </div>
-                ))}
-              </div>
+                  <div className="cart-item-total">
+                    ₹{((item.price || 0) * (item.quantity || 0)).toLocaleString('en-IN')}
+                  </div>
+                </div>
+              ))}
             </div>
-
-            <div className="cart-summary">
-              <h2 className="cart-summary-title">Order Summary</h2>
-              <div className="cart-summary-row">
-                <span>Subtotal ({cartItems.length} items)</span>
-                <span>₹{subtotal.toLocaleString("en-IN")}</span>
-              </div>
-              <div className="cart-summary-row">
-                <span>Shipping</span>
-                <span>{shipping === 0 ? "Free" : `₹${shipping}`}</span>
-              </div>
-              <div className="cart-summary-row">
-                <span>Tax (5%)</span>
-                <span>₹{tax.toFixed(2)}</span>
-              </div>
-              <div className="cart-summary-row cart-summary-total">
-                <span>Total</span>
-                <span>₹{total.toFixed(2)}</span>
-              </div>
-
-              <button
-                className="cart-checkout-btn"
-                onClick={handlePlaceOrder}
-                disabled={placing}
-              >
-                {placing ? "Placing..." : "Place Order"}
+            
+            <div className="cart-footer-actions">
+              <button onClick={handleBackToCart} className="cart-continue-shopping">
+                ← Back to Cart
               </button>
             </div>
           </div>
-        )}
+
+          {/* Order Summary Column */}
+          <div className="cart-summary">
+            <h2 className="cart-summary-title">Order Summary</h2>
+            
+            <div className="cart-summary-row">
+              <span>Subtotal ({cartItems.length} items)</span>
+              <span>₹{subtotal.toLocaleString('en-IN')}</span>
+            </div>
+            
+            <div className="cart-summary-row">
+              <span>Shipping</span>
+              <span>{shipping === 0 ? "Free" : `₹${shipping}`}</span>
+            </div>
+            
+            <div className="cart-summary-row">
+              <span>Tax (5%)</span>
+              <span>₹{tax.toFixed(2)}</span>
+            </div>
+            
+            <div className="cart-summary-row cart-summary-total">
+              <span>Total</span>
+              <span>₹{total.toFixed(2)}</span>
+            </div>
+
+            {subtotal < 1000 && (
+              <p className="shipping-note">
+                Add ₹{(1000 - subtotal).toFixed(2)} more for free shipping
+              </p>
+            )}
+
+            <button
+              className="cart-checkout-btn"
+              onClick={handlePlaceOrder}
+              disabled={placing}
+            >
+              {placing ? "Placing Order..." : "Place Order"}
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );
 };
 
 export default Checkout;
-

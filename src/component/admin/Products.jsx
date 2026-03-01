@@ -894,18 +894,12 @@ const Products = () => {
             <h1 className="products-title">PRODUCT MANAGEMENT</h1>
             <span className="products-count">{filteredProducts.length} Products Found</span>
             {apiError && <span className="api-note">{apiError}</span>}
-            {products.some(p => p.source === 'api') && (
-              <span className="api-badge-header">API Connected</span>
-            )}
-            {products.some(p => p.source === 'local') && (
-              <span className="local-badge-header">Local Products</span>
-            )}
+           
+          
           </div>
           <div className="header-actions">
           
-            <button className="refresh-btn" onClick={refreshProducts} disabled={refreshing}>
-              <FiRefreshCw className={refreshing ? 'spinning' : ''} /> Refresh
-            </button>
+          
             <button className="add-product-btn" onClick={openAddModal}>
               <FiPlus /> Add Product
             </button>
