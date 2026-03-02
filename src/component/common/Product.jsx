@@ -49,30 +49,26 @@ const ShopNowSection = () => {
         if (response.data.success && response.data.products) {
           const apiData = response.data.products;
           
-          // Create 6 product cards ALL from API data (by repeating the 2 API products)
+          // Create 6 product cards ALL from API data
           const allApiProducts = [];
           
-          // We need 6 products total, so repeat the API products
           for (let i = 0; i < 6; i++) {
-            // Cycle through API products (0,1,0,1,0,1 pattern)
             const apiIndex = i % apiData.length;
             const product = apiData[apiIndex];
-            
-            // Cycle through images (0,1,2,3,0,1 pattern)
             const imageIndex = i % availableImages.length;
             
             allApiProducts.push({
-              id: `api_${product.id}_${i}`, // Unique ID for each card
+              id: `api_${product.id}_${i}`,
               _id: product.id,
               image: availableImages[imageIndex],
               hoverImage: availableHoverImages[imageIndex],
-              name: product.name + (i >= 2 ? ` - ${i+1}` : ''), // Add suffix to differentiate
-              price: `₹${product.price}.00`,
-              originalPrice: `₹${Math.round(product.price * 1.3)}.00`,
-              badge: i % 2 === 0 ? "Bestseller" : "New", // Alternate badges
-              rating: 4 + (i % 2), // Alternate between 4 and 5
+              name: product.name + (i >= 2 ? ` - ${i+1}` : ''),
+              price: product.price,
+              originalPrice: Math.round(product.price * 1.3),
+              badge: i % 2 === 0 ? "Bestseller" : "New",
+              rating: 4 + (i % 2),
               quantity: 1,
-              stock: product.stock - i, // Vary stock slightly
+              stock: product.stock - i,
               isFromApi: true,
               originalApiId: product.id
             });
@@ -80,149 +76,12 @@ const ShopNowSection = () => {
           
           setProducts(allApiProducts);
         } else {
-          // Fallback to original products if API fails
-          const fallbackProducts = [
-            { 
-              id: 1, 
-              image: image7, 
-              hoverImage: image7Hover,
-              name: "A2 Desi Cow Bilona Ghee", 
-              price: "₹4,975.00", 
-              originalPrice: "₹5,499.00", 
-              badge: "Bestseller", 
-              rating: 5,
-              quantity: 1
-            },
-            { 
-              id: 2, 
-              image: image8, 
-              hoverImage: image8Hover,
-              name: "Upasana Buffalo Bilona Ghee", 
-              price: "₹2,225.00", 
-              originalPrice: "₹2,499.00", 
-              badge: "New", 
-              rating: 4,
-              quantity: 1
-            },
-            { 
-              id: 3, 
-              image: image9, 
-              hoverImage: image9Hover,
-              name: "UPASANA Olive Oil", 
-              price: "₹1,225.00", 
-              originalPrice: "₹1,399.00", 
-              badge: "Bestseller", 
-              rating: 5,
-              quantity: 1
-            },
-            { 
-              id: 4, 
-              image: image10, 
-              hoverImage: image10Hover,
-              name: "UPASANA Cold Pressed Oil", 
-              price: "₹1,225.00", 
-              originalPrice: "₹1,399.00", 
-              badge: "New", 
-              rating: 4,
-              quantity: 1
-            },
-            { 
-              id: 5, 
-              image: image7, 
-              hoverImage: image7Hover,
-              name: "A2 Desi Cow Bilona Ghee - 1L", 
-              price: "₹4,975.00", 
-              originalPrice: "₹5,499.00", 
-              badge: "Bestseller", 
-              rating: 5,
-              quantity: 1
-            },
-            { 
-              id: 6, 
-              image: image8, 
-              hoverImage: image8Hover,
-              name: "Upasana Buffalo Bilona Ghee - 500ml", 
-              price: "₹2,225.00", 
-              originalPrice: "₹2,499.00", 
-              badge: "New", 
-              rating: 4,
-              quantity: 1
-            },
-          ];
-          setProducts(fallbackProducts);
+          // Fallback products
+          setProducts(getFallbackProducts());
         }
       } catch (err) {
         console.error('API Error:', err);
-        // Use original products as fallback
-        const fallbackProducts = [
-          { 
-            id: 1, 
-            image: image7, 
-            hoverImage: image7Hover,
-            name: "A2 Desi Cow Bilona Ghee", 
-            price: "₹4,975.00", 
-            originalPrice: "₹5,499.00", 
-            badge: "Bestseller", 
-            rating: 5,
-            quantity: 1
-          },
-          { 
-            id: 2, 
-            image: image8, 
-            hoverImage: image8Hover,
-            name: "Upasana Buffalo Bilona Ghee", 
-            price: "₹2,225.00", 
-            originalPrice: "₹2,499.00", 
-            badge: "New", 
-            rating: 4,
-            quantity: 1
-          },
-          { 
-            id: 3, 
-            image: image9, 
-            hoverImage: image9Hover,
-            name: "UPASANA Olive Oil", 
-            price: "₹1,225.00", 
-            originalPrice: "₹1,399.00", 
-            badge: "Bestseller", 
-            rating: 5,
-            quantity: 1
-          },
-          { 
-            id: 4, 
-            image: image10, 
-            hoverImage: image10Hover,
-            name: "UPASANA Cold Pressed Oil", 
-            price: "₹1,225.00", 
-            originalPrice: "₹1,399.00", 
-            badge: "New", 
-            rating: 4,
-            quantity: 1
-          },
-          { 
-            id: 5, 
-            image: image7, 
-            hoverImage: image7Hover,
-            name: "A2 Desi Cow Bilona Ghee - 1L", 
-            price: "₹4,975.00", 
-            originalPrice: "₹5,499.00", 
-            badge: "Bestseller", 
-            rating: 5,
-            quantity: 1
-          },
-          { 
-            id: 6, 
-            image: image8, 
-            hoverImage: image8Hover,
-            name: "Upasana Buffalo Bilona Ghee - 500ml", 
-            price: "₹2,225.00", 
-            originalPrice: "₹2,499.00", 
-            badge: "New", 
-            rating: 4,
-            quantity: 1
-          },
-        ];
-        setProducts(fallbackProducts);
+        setProducts(getFallbackProducts());
       } finally {
         setLoading(false);
       }
@@ -230,6 +89,82 @@ const ShopNowSection = () => {
 
     fetchProducts();
   }, []);
+
+  // Fallback products function
+  const getFallbackProducts = () => [
+    { 
+      id: 1, 
+      image: image7, 
+      hoverImage: image7Hover,
+      name: "A2 Desi Cow Bilona Ghee", 
+      price: 4975, 
+      originalPrice: 5499, 
+      badge: "Bestseller", 
+      rating: 5,
+      quantity: 1,
+      stock: 10
+    },
+    { 
+      id: 2, 
+      image: image8, 
+      hoverImage: image8Hover,
+      name: "Upasana Buffalo Bilona Ghee", 
+      price: 2225, 
+      originalPrice: 2499, 
+      badge: "New", 
+      rating: 4,
+      quantity: 1,
+      stock: 8
+    },
+    { 
+      id: 3, 
+      image: image9, 
+      hoverImage: image9Hover,
+      name: "UPASANA Olive Oil", 
+      price: 1225, 
+      originalPrice: 1399, 
+      badge: "Bestseller", 
+      rating: 5,
+      quantity: 1,
+      stock: 15
+    },
+    { 
+      id: 4, 
+      image: image10, 
+      hoverImage: image10Hover,
+      name: "UPASANA Cold Pressed Oil", 
+      price: 1225, 
+      originalPrice: 1399, 
+      badge: "New", 
+      rating: 4,
+      quantity: 1,
+      stock: 12
+    },
+    { 
+      id: 5, 
+      image: image7, 
+      hoverImage: image7Hover,
+      name: "A2 Desi Cow Bilona Ghee - 1L", 
+      price: 4975, 
+      originalPrice: 5499, 
+      badge: "Bestseller", 
+      rating: 5,
+      quantity: 1,
+      stock: 7
+    },
+    { 
+      id: 6, 
+      image: image8, 
+      hoverImage: image8Hover,
+      name: "Upasana Buffalo Bilona Ghee - 500ml", 
+      price: 2225, 
+      originalPrice: 2499, 
+      badge: "New", 
+      rating: 4,
+      quantity: 1,
+      stock: 9
+    },
+  ];
 
   // Check if mobile view
   useEffect(() => {
@@ -271,10 +206,14 @@ const ShopNowSection = () => {
     }, 3000);
   };
 
-  // MODIFIED: Handle Buy Now - Go directly to checkout
+  // Format price for display
+  const formatPrice = (price) => {
+    return `₹${price.toLocaleString('en-IN')}`;
+  };
+
+  // ✅ FIXED: Handle Buy Now
   const handleBuyNow = async (product) => {
-    const token = localStorage.getItem("token") || localStorage.getItem("authToken") ||
-      sessionStorage.getItem("token") || sessionStorage.getItem("adminToken");
+    const token = localStorage.getItem("token") || localStorage.getItem("adminToken");
     
     if (!token) {
       navigate("/login");
@@ -282,7 +221,6 @@ const ShopNowSection = () => {
     }
 
     try {
-      // Get the product ID
       const productId = product._id ?? product.originalApiId ?? product.id;
       const numericId = typeof productId === "string" ? parseInt(String(productId).replace(/\D/g, ""), 10) : Number(productId);
       
@@ -291,33 +229,28 @@ const ShopNowSection = () => {
         return;
       }
 
-      // First, add to cart via API
+      // Add to cart via API
       const res = await axiosInstance.post("/cart/add", { productId: numericId, quantity: 1 });
       
       if (res.status === 200 || res.status === 201) {
         console.log("Added to cart:", product.name);
         
-        // Fetch the updated cart to get the complete product details
-        const cartResponse = await axiosInstance.get("/cart");
-        
-        // Create a checkout item with the product data
+        // Create checkout item
         const checkoutItem = {
           id: numericId,
           name: product.name,
-          price: parseFloat(product.price.replace(/[₹,]/g, '')),
+          price: product.price,
           quantity: 1,
           image: product.image,
-          packSize: "500g", // Default pack size, adjust as needed
+          packSize: "500g",
           stock: product.stock || 10
         };
 
-        // Save to localStorage for checkout
+        // Save to localStorage
         localStorage.setItem("user_cart_items", JSON.stringify([checkoutItem]));
-        
-        // Update cart badge
         window.dispatchEvent(new Event("badgeUpdate"));
         
-        // Navigate directly to checkout
+        // Navigate to checkout
         navigate('/checkout');
       }
     } catch (err) {
@@ -326,33 +259,82 @@ const ShopNowSection = () => {
     }
   };
 
-// Add to Cart: POST /cart/add, require auth, dispatch badgeUpdate, then go to cart
-const handleAddToCart = async (item) => {
-  const token = localStorage.getItem("token") || localStorage.getItem("authToken") ||
-    sessionStorage.getItem("token") || sessionStorage.getItem("adminToken");
-  if (!token) {
-    navigate("/login");
-    return;
-  }
-  const productId = item._id ?? item.originalApiId ?? item.id;
-  const numericId = typeof productId === "string" ? parseInt(String(productId).replace(/\D/g, ""), 10) : Number(productId);
-  if (!numericId || isNaN(numericId)) {
-    alert("Could not add this product to cart.");
-    return;
-  }
-  try {
-    const res = await axiosInstance.post("/cart/add", { productId: numericId, quantity: 1 });
-    if (res.status === 200 || res.status === 201) {
-      console.log("Added to cart:", item.name);
-      // Remove alert and navigate to cart page
-      window.dispatchEvent(new Event("badgeUpdate"));
-      navigate('/cart'); // Directly go to cart page
+  // ✅ FIXED: Add to Cart - Saves properly
+  const handleAddToCart = async (item) => {
+    const token = localStorage.getItem("token") || localStorage.getItem("adminToken");
+    
+    if (!token) {
+      navigate("/login");
+      return;
     }
-  } catch (err) {
-    console.error("Add to cart failed:", err);
-    alert(err.response?.data?.message || "Failed to add to cart");
-  }
-};
+    
+    try {
+      const productId = item._id ?? item.originalApiId ?? item.id;
+      const numericId = typeof productId === "string" ? parseInt(String(productId).replace(/\D/g, ""), 10) : Number(productId);
+      
+      if (!numericId || isNaN(numericId)) {
+        alert("Could not add this product to cart.");
+        return;
+      }
+      
+      // Add to cart via API
+      const res = await axiosInstance.post("/cart/add", { productId: numericId, quantity: 1 });
+      
+      if (res.status === 200 || res.status === 201) {
+        console.log("Added to cart", item.name);
+        
+        // Create cart item for localStorage
+        const cartItem = {
+          id: numericId,
+          productId: numericId,
+          name: item.name,
+          price: item.price,
+          quantity: 1,
+          image: item.image,
+          packSize: "500g",
+          stock: item.stock || 10,
+          addedAt: new Date().toISOString()
+        };
+        
+        // Get existing cart from localStorage
+        const existingCart = JSON.parse(localStorage.getItem("user_cart_items") || "[]");
+        console.log("Existing cart:", existingCart);
+        
+        // Check if item already exists
+        const existingIndex = existingCart.findIndex(p => p.id === numericId);
+        
+        if (existingIndex >= 0) {
+          // Update quantity
+          existingCart[existingIndex].quantity += 1;
+          console.log("Updated existing item:", existingCart[existingIndex]);
+        } else {
+          // Add new item
+          existingCart.push(cartItem);
+          console.log("Added new item:", cartItem);
+        }
+        
+        // Save to localStorage
+        localStorage.setItem("user_cart_items", JSON.stringify(existingCart));
+        console.log("Cart saved to localStorage:", existingCart);
+        
+        // Verify save
+        const savedCart = localStorage.getItem("user_cart_items");
+        console.log("Verified cart:", JSON.parse(savedCart));
+        
+        // Update cart badge
+        window.dispatchEvent(new Event("badgeUpdate"));
+        
+        // Show success message
+        alert(`✅ ${item.name} added to cart!`);
+        
+        // Navigate to cart page
+        navigate('/cart');
+      }
+    } catch (err) {
+      console.error("Add to cart failed:", err);
+      alert(err.response?.data?.message || "Failed to add to cart");
+    }
+  };
 
   // Auto-scroll effect
   useEffect(() => {
@@ -422,8 +404,6 @@ const handleAddToCart = async (item) => {
 
     return () => slider.removeEventListener('scroll', handleScroll);
   }, [products]);
-
-  const formatPrice = (price) => price.replace(/\.00$/, "");
 
   // Hover handlers
   const handleMouseEnter = (id) => {
@@ -510,8 +490,6 @@ const handleAddToCart = async (item) => {
               className={`product-card ${isMobile ? 'mobile-card' : ''}`}
               onMouseEnter={() => handleMouseEnter(item.id)}
               onMouseLeave={handleMouseLeave}
-              onTouchStart={() => isMobile && setHoveredProduct(null)}
-              onTouchEnd={() => isMobile && setHoveredProduct(null)}
             >
               <div className="image-wrapper">
                 <span className={`product-badge ${item.badge === "Bestseller" ? "bestseller" : "new"}`}>
@@ -529,22 +507,6 @@ const handleAddToCart = async (item) => {
                     }}
                   />
                 </a>
-                {item.isFromApi && (
-                  <span style={{
-                    position: 'absolute',
-                    top: '10px',
-                    right: '10px',
-                    background: '#4CAF50',
-                    color: 'white',
-                    padding: '4px 8px',
-                    borderRadius: '4px',
-                    fontSize: '11px',
-                    fontWeight: 'bold',
-                    zIndex: 2
-                  }}>
-                    API
-                  </span>
-                )}
               </div>
               <div className="product-content">
                 <h4>{item.name}</h4>
@@ -563,7 +525,10 @@ const handleAddToCart = async (item) => {
                   <button
                     type="button"
                     className="add-to-cart-btn"
-                    onClick={(e) => { e.preventDefault(); handleAddToCart(item); }}
+                    onClick={(e) => { 
+                      e.preventDefault(); 
+                      handleAddToCart(item); 
+                    }}
                   >
                     Add to Cart
                   </button>

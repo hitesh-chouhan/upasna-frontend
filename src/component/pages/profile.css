@@ -38,27 +38,40 @@
   margin-bottom: 4px;
 }
 
-.ecom-subtitle {
+.ecom-welcome p {
   color: #64748b;
   font-size: 14px;
 }
 
-.ecom-header-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.ecom-coins-badge {
-  background: #F7C948;
-  color: #0A1B40;
-  padding: 8px 16px;
-  border-radius: 30px;
+/* Messages */
+.ecom-success-message {
+  background: #d4edda;
+  color: #155724;
+  padding: 16px 20px;
+  border-radius: 10px;
+  margin-bottom: 24px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+  border: 1px solid #c3e6cb;
+  animation: slideIn 0.3s ease;
   font-size: 14px;
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgba(247, 201, 72, 0.3);
+  font-weight: 500;
+}
+
+.ecom-error-message {
+  background: #f8d7da;
+  color: #721c24;
+  padding: 16px 20px;
+  border-radius: 10px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #f5c6cb;
+  animation: slideIn 0.3s ease;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 /* Profile Card */
@@ -138,11 +151,11 @@
   font-weight: 600;
 }
 
-.ecom-address-icon {
+.ecom-address-header svg {
   color: #F7C948;
 }
 
-.ecom-edit-icon {
+.ecom-address-header button {
   margin-left: auto;
   background: none;
   border: none;
@@ -150,9 +163,12 @@
   cursor: pointer;
   padding: 4px;
   border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.ecom-edit-icon:hover {
+.ecom-address-header button:hover {
   background: #e2e8f0;
 }
 
@@ -162,78 +178,152 @@
   line-height: 1.5;
 }
 
-/* Edit Form */
+/* Edit Form - UPDATED WITH LESS SPACE */
 .ecom-edit-form {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 12px; /* Reduced from 20px */
+  padding: 20px; /* Reduced from 24px */
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  width: 100%;
+  max-width: 500px; /* Limit width to prevent stretching */
+  margin-left: auto; /* Push to right side */
 }
 
-.ecom-edit-form input {
-  padding: 12px 16px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  font-size: 14px;
-  transition: all 0.2s ease;
+.ecom-edit-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #0A1B40;
+  margin-bottom: 4px; /* Reduced from 8px */
+  padding-bottom: 8px; /* Reduced from 12px */
+  border-bottom: 2px solid #F7C948;
+}
+
+/* Name fields in row */
+.ecom-name-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px; /* Reduced from 16px */
   width: 100%;
 }
 
-.ecom-edit-form input:focus {
+.ecom-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px; /* Reduced from 6px */
+  width: 100%;
+}
+
+.ecom-form-group label {
+  font-size: 13px; /* Slightly smaller */
+  font-weight: 500;
+  color: #0A1B40;
+}
+
+.required {
+  color: #ef4444;
+  margin-left: 4px;
+}
+
+.ecom-form-group input {
+  width: 100%;
+  padding: 10px 14px; /* Reduced from 14px 16px */
+  border: 1px solid #e2e8f0;
+  border-radius: 6px; /* Slightly smaller */
+  font-size: 14px;
+  transition: all 0.2s ease;
+  background: white;
+  color: #0A1B40;
+}
+
+.ecom-form-group input:focus {
   outline: none;
   border-color: #F7C948;
   box-shadow: 0 0 0 3px rgba(247, 201, 72, 0.1);
 }
 
+.ecom-form-group input::placeholder {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+/* Edit Actions - UPDATED BUTTON STYLES */
 .ecom-edit-actions {
   display: flex;
-  gap: 12px;
-  margin-top: 8px;
+  gap: 12px; /* Reduced from 16px */
+  margin-top: 8px; /* Reduced from 16px */
+  padding-top: 12px; /* Reduced from 16px */
+  border-top: 1px solid #e2e8f0;
 }
 
 .ecom-save-btn {
   flex: 1;
-  padding: 12px;
+  padding: 10px 16px; /* Reduced from 14px 20px */
   background: #059669;
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 6px; /* Slightly smaller */
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  transition: all 0.2s ease;
+  gap: 6px; /* Reduced from 8px */
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(5, 150, 105, 0.2);
 }
 
-.ecom-save-btn:hover {
+.ecom-save-btn:hover:not(:disabled) {
   background: #047857;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(5, 150, 105, 0.3);
+}
+
+.ecom-save-btn svg {
+  font-size: 16px;
 }
 
 .ecom-cancel-btn {
   flex: 1;
-  padding: 12px;
-  background: #ef4444;
-  color: white;
-  border: none;
-  border-radius: 8px;
+  padding: 10px 16px; /* Reduced from 14px 20px */
+  background: white;
+  color: #ef4444;
+  border: 2px solid #ef4444;
+  border-radius: 6px; /* Slightly smaller */
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  transition: all 0.2s ease;
+  gap: 6px; /* Reduced from 8px */
+  transition: all 0.3s ease;
 }
 
-.ecom-cancel-btn:hover {
-  background: #dc2626;
+.ecom-cancel-btn:hover:not(:disabled) {
+  background: #ef4444;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(239, 68, 68, 0.3);
 }
 
-/* Quick Actions Grid */
+.ecom-cancel-btn svg {
+  font-size: 16px;
+}
+
+.ecom-save-btn:disabled,
+.ecom-cancel-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Quick Actions */
 .ecom-quick-actions {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -270,69 +360,40 @@
   font-size: 24px;
 }
 
-.ecom-quick-content {
+.ecom-quick-card > div:last-child {
   display: flex;
   flex-direction: column;
 }
 
-.ecom-quick-label {
+.ecom-quick-card span {
   font-size: 14px;
   color: #64748b;
   margin-bottom: 4px;
 }
 
-.ecom-quick-count {
+.ecom-quick-card strong {
   font-size: 20px;
   font-weight: 600;
   color: #0A1B40;
 }
 
-/* Main Grid Layout */
-.ecom-main-grid {
-  display: grid;
-  grid-template-columns: 1fr 320px;
-  gap: 20px;
-}
-
-/* Left Column */
-.ecom-left-col {
+/* Orders Section */
+.ecom-orders-section {
   background: white;
   border-radius: 12px;
   padding: 20px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
   border: 1px solid #e2e8f0;
-}
-
-.ecom-section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   margin-bottom: 20px;
 }
 
-.ecom-section-header h3 {
+.ecom-orders-section h3 {
   font-size: 18px;
   font-weight: 600;
   color: #0A1B40;
+  margin-bottom: 20px;
 }
 
-.ecom-view-all {
-  background: none;
-  border: none;
-  color: #059669;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.ecom-view-all:hover {
-  color: #F7C948;
-}
-
-/* Orders List */
 .ecom-orders-list {
   display: flex;
   flex-direction: column;
@@ -355,31 +416,18 @@
   box-shadow: 0 4px 12px rgba(247, 201, 72, 0.1);
 }
 
-.ecom-order-image {
-  width: 48px;
-  height: 48px;
-  background: #0A1B40;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  color: #F7C948;
-  flex-shrink: 0;
-}
-
 .ecom-order-details {
   flex: 1;
 }
 
-.ecom-order-header {
+.ecom-order-details > div:first-child {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 6px;
 }
 
-.ecom-order-id {
+.ecom-order-details strong {
   font-weight: 600;
   color: #0A1B40;
   font-size: 14px;
@@ -393,39 +441,56 @@
 }
 
 .ecom-order-status.delivered {
-  background: #dcfce7;
+  background: #d4edda;
   color: #059669;
 }
 
 .ecom-order-status.shipped {
-  background: #e0f2fe;
-  color: #0284c7;
+  background: #cce5ff;
+  color: #004085;
 }
 
 .ecom-order-status.processing {
-  background: #fef9c3;
-  color: #b45309;
+  background: #fff3cd;
+  color: #856404;
 }
 
-.ecom-order-meta {
+.ecom-order-status.cancelled {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.ecom-order-details > div:nth-child(2) {
   display: flex;
   gap: 16px;
   font-size: 13px;
   color: #64748b;
+  margin-bottom: 8px;
 }
 
-.ecom-order-meta span {
+.ecom-order-details > div:nth-child(2) span {
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
-.ecom-order-total {
-  font-weight: 600;
+.ecom-order-details > div:nth-child(2) strong {
   color: #059669;
+  font-size: 14px;
 }
 
-.ecom-track-btn {
+.ecom-order-products {
+  color: #64748b;
+  font-size: 12px;
+  padding-top: 8px;
+  border-top: 1px dashed #e2e8f0;
+}
+
+.ecom-order-products small {
+  color: #64748b;
+}
+
+.ecom-order-item button {
   padding: 8px 16px;
   background: white;
   border: 1px solid #059669;
@@ -439,137 +504,90 @@
   gap: 6px;
   transition: all 0.2s ease;
   white-space: nowrap;
+  min-width: 100px;
+  justify-content: center;
 }
 
-.ecom-track-btn:hover {
+.ecom-order-item button:hover:not(:disabled) {
   background: #059669;
   color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2);
 }
 
-/* Right Column */
-.ecom-right-col {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.ecom-order-item button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
-.ecom-card {
-  background: white;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  border: 1px solid #e2e8f0;
-}
-
-.ecom-card-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
-  color: #0A1B40;
-  font-weight: 600;
-  font-size: 16px;
-}
-
-.ecom-card-header svg {
-  color: #F7C948;
-}
-
-.ecom-add-btn {
-  margin-left: auto;
-  background: none;
-  border: none;
-  color: #059669;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 4px;
-}
-
-.ecom-add-btn:hover {
-  background: #f0fdf4;
-}
-
-/* Saved Cards */
-.ecom-cards-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.ecom-card-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px;
+/* No Orders */
+.ecom-no-orders {
+  text-align: center;
+  padding: 60px 20px;
   background: #f8fafc;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  border-radius: 12px;
 }
 
-.ecom-card-type {
-  font-weight: 600;
-  min-width: 80px;
+.ecom-no-orders svg {
+  color: #F7C948;
+  margin-bottom: 15px;
 }
 
-.ecom-card-number {
+.ecom-no-orders p {
   color: #64748b;
-  font-size: 13px;
+  margin-bottom: 20px;
+  font-size: 14px;
 }
 
-.ecom-card-expiry {
-  margin-left: auto;
-  color: #94a3b8;
-  font-size: 12px;
-}
-
-/* Recent Searches */
-.ecom-searches-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.ecom-search-tag {
-  padding: 6px 12px;
-  background: #f1f5f9;
-  border-radius: 20px;
-  font-size: 13px;
-  color: #0A1B40;
+.ecom-no-orders button {
+  background: #0A1B40;
+  color: white;
+  border: none;
+  padding: 12px 30px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
-  border: 1px solid #e2e8f0;
 }
 
-.ecom-search-tag:hover {
-  background: #F7C948;
-  color: #0A1B40;
-  border-color: #F7C948;
+.ecom-no-orders button:hover {
+  background: #1a2b50;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(10, 27, 64, 0.2);
 }
 
 /* Logout Button */
 .ecom-logout-btn {
-  width: 100%;
-  padding: 14px;
-  background: white;
-  border: 1px solid #ef4444;
+  background: #ef4444;
+  color: white;
+  border: none;
+  padding: 10px 24px;
   border-radius: 8px;
-  color: #ef4444;
   font-size: 14px;
   font-weight: 600;
-  cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  min-width: 120px;
+  margin-left: auto;
+  border: 1px solid #ef4444;
 }
 
 .ecom-logout-btn:hover {
-  background: #ef4444;
-  color: white;
+  background: white;
+  color: #ef4444;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+}
+
+/* Container for logout button */
+.ecom-container > .ecom-logout-btn {
+  margin-top: 20px;
+  display: flex;
 }
 
 /* Tracking Sidebar */
@@ -604,37 +622,34 @@
   z-index: 10;
 }
 
-.ecom-tracking-title {
+.ecom-tracking-header h3 {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.ecom-tracking-title h3 {
   font-size: 18px;
   font-weight: 600;
   margin: 0;
 }
 
-.ecom-tracking-icon {
+.ecom-tracking-header h3 svg {
   color: #F7C948;
-  font-size: 20px;
 }
 
-.ecom-tracking-close {
+.ecom-tracking-header button {
   background: rgba(255,255,255,0.2);
   border: none;
   color: white;
-  cursor: pointer;
-  padding: 8px;
+  width: 35px;
+  height: 35px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.ecom-tracking-close:hover {
+.ecom-tracking-header button:hover {
   background: #F7C948;
   color: #0A1B40;
 }
@@ -643,8 +658,40 @@
   padding: 20px;
 }
 
-/* Tracking Order Info */
-.ecom-tracking-order-info {
+.ecom-tracking-loading {
+  text-align: center;
+  padding: 30px;
+  color: #64748b;
+}
+
+.spinner-small {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #0A1B40;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-right: 8px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ecom-tracking-order {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -653,19 +700,15 @@
   border-bottom: 1px solid #e2e8f0;
 }
 
-.ecom-tracking-order-id {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.ecom-tracking-order strong {
   color: #0A1B40;
-  font-weight: 600;
+  font-size: 14px;
 }
 
-.ecom-tracking-order-id svg {
-  color: #F7C948;
+.ecom-tracking-order .ecom-order-status {
+  font-size: 12px;
 }
 
-/* Tracking Number */
 .ecom-tracking-number {
   background: #f8fafc;
   padding: 16px;
@@ -674,34 +717,64 @@
   border: 1px solid #e2e8f0;
 }
 
-.ecom-tracking-label {
+.ecom-tracking-number span {
   display: block;
   font-size: 12px;
   color: #64748b;
   margin-bottom: 8px;
 }
 
-.ecom-tracking-value {
+.ecom-tracking-number div {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.ecom-tracking-value strong {
+.ecom-tracking-number strong {
   color: #0A1B40;
   font-size: 16px;
 }
 
-.ecom-tracking-carrier {
+.ecom-tracking-number small {
   color: #059669;
-  font-size: 13px;
-  font-weight: 500;
-  background: #dcfce7;
+  font-size: 12px;
+  background: #d4edda;
   padding: 4px 8px;
   border-radius: 20px;
 }
 
-/* Delivery Info */
+.ecom-tracking-products {
+  background: #f8fafc;
+  padding: 16px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  border: 1px solid #e2e8f0;
+}
+
+.ecom-tracking-products h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0A1B40;
+  margin-bottom: 10px;
+}
+
+.ecom-tracking-products ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ecom-tracking-products li {
+  padding: 6px 0;
+  color: #64748b;
+  font-size: 13px;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.ecom-tracking-products li:last-child {
+  border-bottom: none;
+}
+
 .ecom-delivery-info {
   background: #f8fafc;
   padding: 16px;
@@ -723,7 +796,6 @@
 
 .ecom-delivery-item svg {
   color: #F7C948;
-  font-size: 18px;
 }
 
 .ecom-delivery-item div {
@@ -741,13 +813,12 @@
   color: #0A1B40;
 }
 
-/* Tracking Timeline */
 .ecom-tracking-timeline {
   margin-bottom: 20px;
 }
 
 .ecom-tracking-timeline h4 {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   color: #0A1B40;
   margin-bottom: 16px;
@@ -803,24 +874,18 @@
   flex: 1;
 }
 
-.ecom-timeline-status {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.ecom-step-status {
-  font-weight: 600;
-  color: #0A1B40;
+.ecom-timeline-content strong {
+  display: block;
   font-size: 14px;
+  color: #0A1B40;
+  margin-bottom: 2px;
 }
 
-.ecom-step-date {
+.ecom-timeline-content small {
   color: #64748b;
   font-size: 12px;
 }
 
-/* Shipping Address */
 .ecom-shipping-address {
   background: #f8fafc;
   padding: 16px;
@@ -848,32 +913,69 @@
   line-height: 1.5;
 }
 
-/* Support Actions */
+/* Contact Support Button */
 .ecom-support-actions {
+  margin-top: 20px;
   display: flex;
   gap: 12px;
 }
 
 .ecom-support-btn {
   flex: 1;
-  padding: 12px;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  color: #0A1B40;
-  font-size: 13px;
-  font-weight: 500;
+  padding: 14px 20px;
+  background: linear-gradient(135deg, #0A1B40 0%, #1a2b50 100%);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  transition: all 0.2s ease;
+  gap: 10px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(10, 27, 64, 0.2);
+  border: 1px solid transparent;
 }
 
 .ecom-support-btn:hover {
+  background: white;
+  color: #0A1B40;
+  border-color: #0A1B40;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(10, 27, 64, 0.3);
+}
+
+.ecom-support-btn svg {
+  font-size: 18px;
+  color: #F7C948;
+  transition: all 0.3s ease;
+}
+
+.ecom-support-btn:hover svg {
+  color: #0A1B40;
+}
+
+/* Alternative support button style for tracking sidebar */
+.ecom-tracking-content .ecom-support-btn {
+  background: #f8fafc;
+  color: #0A1B40;
+  border: 2px solid #F7C948;
+  box-shadow: none;
+}
+
+.ecom-tracking-content .ecom-support-btn:hover {
   background: #F7C948;
+  color: #0A1B40;
   border-color: #F7C948;
+}
+
+.ecom-tracking-content .ecom-support-btn svg {
+  color: #F7C948;
+}
+
+.ecom-tracking-content .ecom-support-btn:hover svg {
   color: #0A1B40;
 }
 
@@ -892,293 +994,6 @@
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
-}
-
-/* Responsive */
-@media (max-width: 992px) {
-  .ecom-main-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .ecom-quick-actions {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .ecom-tracking-sidebar {
-    width: 100%;
-    right: -100%;
-  }
-}
-
-@media (max-width: 768px) {
-  .ecom-profile {
-    padding: 15px;
-  }
-
-  .ecom-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .ecom-coins-badge {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .ecom-profile-info {
-    flex-direction: column;
-  }
-
-  .ecom-avatar-section {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-
-  .ecom-user-details p {
-    justify-content: center;
-  }
-
-  .ecom-quick-actions {
-    grid-template-columns: 1fr;
-  }
-
-  .ecom-order-item {
-    flex-wrap: wrap;
-  }
-
-  .ecom-track-btn {
-    width: 100%;
-  }
-
-  .ecom-tracking-sidebar {
-    width: 100%;
-    right: -100%;
-  }
-
-  .ecom-tracking-sidebar.open {
-    right: 0;
-  }
-}
-
-@media (max-width: 480px) {
-  .ecom-welcome h1 {
-    font-size: 20px;
-  }
-
-  .ecom-avatar {
-    width: 70px;
-    height: 70px;
-    font-size: 28px;
-  }
-
-  .ecom-user-details h2 {
-    font-size: 18px;
-  }
-
-  .ecom-card-item {
-    flex-wrap: wrap;
-  }
-
-  .ecom-card-expiry {
-    margin-left: 0;
-  }
-
-  .ecom-support-actions {
-    flex-direction: column;
-  }
-}
-
-/* Edit Form Styles - Updated with proper first name and last name fields */
-.ecom-edit-form {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 20px;
-  background: #f8fafc;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-}
-
-.ecom-edit-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #0A1B40;
-  margin-bottom: 8px;
-  padding-bottom: 12px;
-  border-bottom: 2px solid #F7C948;
-}
-
-.ecom-form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
-}
-
-.ecom-form-group label {
-  font-size: 14px;
-  font-weight: 500;
-  color: #0A1B40;
-  letter-spacing: 0.3px;
-}
-
-.ecom-form-group input {
-  width: 100%;
-  padding: 14px 16px;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  font-size: 14px;
-  font-family: 'Inter', sans-serif;
-  transition: all 0.3s ease;
-  background-color: white;
-  color: #0A1B40;
-}
-
-.ecom-form-group input::placeholder {
-  color: #94a3b8;
-  font-size: 13px;
-}
-
-.ecom-form-group input:focus {
-  outline: none;
-  border-color: #F7C948;
-  box-shadow: 0 0 0 4px rgba(247, 201, 72, 0.15);
-  background-color: white;
-}
-
-.ecom-form-group input.error {
-  border-color: #ef4444;
-  background-color: #fef2f2;
-}
-
-.ecom-form-group input.error:focus {
-  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
-}
-
-.ecom-form-group input:disabled {
-  background-color: #f1f5f9;
-  cursor: not-allowed;
-  opacity: 0.7;
-  border-color: #cbd5e1;
-}
-
-/* Name fields container for side-by-side layout */
-.ecom-name-fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  width: 100%;
-}
-
-/* Responsive name fields */
-@media (max-width: 768px) {
-  .ecom-name-fields {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-}
-
-/* Edit Actions */
-.ecom-edit-actions {
-  display: flex;
-  gap: 16px;
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid #e2e8f0;
-}
-
-.ecom-save-btn,
-.ecom-cancel-btn {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 14px 20px;
-  border: none;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-family: 'Inter', sans-serif;
-}
-
-.ecom-save-btn {
-  background: #0A1B40;
-  color: white;
-  box-shadow: 0 4px 12px rgba(10, 27, 64, 0.2);
-}
-
-.ecom-save-btn:hover:not(:disabled) {
-  background: #1a2b50;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(10, 27, 64, 0.3);
-}
-
-.ecom-cancel-btn {
-  background: white;
-  color: #64748b;
-  border: 1px solid #e2e8f0;
-}
-
-.ecom-cancel-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  color: #0A1B40;
-  border-color: #94a3b8;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.ecom-save-btn:disabled,
-.ecom-cancel-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* Success Message */
-.ecom-success-message {
-  background-color: #d4edda;
-  color: #155724;
-  padding: 16px 20px;
-  border-radius: 10px;
-  margin-bottom: 24px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border: 1px solid #c3e6cb;
-  animation: slideIn 0.3s ease;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-/* Error Message */
-.ecom-error-message {
-  background-color: #f8d7da;
-  color: #721c24;
-  padding: 16px 20px;
-  border-radius: 10px;
-  margin-bottom: 24px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border: 1px solid #f5c6cb;
-  animation: slideIn 0.3s ease;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 /* Login Prompt */
@@ -1221,70 +1036,28 @@
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(10, 27, 64, 0.2);
+  transition: all 0.2s ease;
 }
 
 .ecom-login-btn:hover {
   background: #1a2b50;
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(10, 27, 64, 0.3);
+  box-shadow: 0 4px 12px rgba(10, 27, 64, 0.2);
 }
 
-/* Responsive adjustments for edit form */
-@media (max-width: 768px) {
-  .ecom-edit-form {
-    padding: 16px;
-  }
-  
-  .ecom-edit-actions {
-    flex-direction: column;
-    gap: 12px;
-  }
-  
-  .ecom-form-group input {
-    padding: 12px 14px;
-  }
-  
-  .ecom-save-btn,
-  .ecom-cancel-btn {
-    padding: 12px;
-  }
-}
-
-@media (max-width: 480px) {
-  .ecom-edit-form {
-    padding: 12px;
-  }
-  
-  .ecom-edit-title {
-    font-size: 16px;
-  }
-  
-  .ecom-form-group label {
-    font-size: 13px;
-  }
-}
-/* Required field indicator */
-.required {
-  color: #ef4444;
-  margin-left: 4px;
-}
-
-/* Loading overlay */
+/* Loading Overlay */
 .ecom-loading-overlay {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.9);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   z-index: 2000;
-  backdrop-filter: blur(4px);
 }
 
 .ecom-spinner {
@@ -1297,27 +1070,108 @@
   margin-bottom: 16px;
 }
 
-.spinner-small {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top: 2px solid white;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-  margin-right: 8px;
+.ecom-loading {
+  text-align: center;
+  padding: 40px;
+  color: #64748b;
 }
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+/* Responsive */
+@media (max-width: 992px) {
+  .ecom-quick-actions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ecom-tracking-sidebar {
+    width: 100%;
+    right: -100%;
+  }
 }
 
-/* Form validation styles */
-.ecom-form-group input:invalid {
-  border-color: #ef4444;
+@media (max-width: 768px) {
+  .ecom-profile {
+    padding: 15px;
+  }
+
+  .ecom-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ecom-profile-info {
+    flex-direction: column;
+  }
+
+  .ecom-avatar-section {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .ecom-user-details p {
+    justify-content: center;
+  }
+
+  .ecom-quick-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .ecom-order-item {
+    flex-wrap: wrap;
+  }
+
+  .ecom-order-item button {
+    width: 100%;
+  }
+
+  .ecom-name-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .ecom-edit-actions {
+    flex-direction: column;
+  }
+
+  .ecom-support-actions {
+    flex-direction: column;
+  }
+
+  .ecom-logout-btn {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  /* Mobile mein edit form full width */
+  .ecom-edit-form {
+    max-width: 100%;
+    margin-left: 0;
+  }
 }
 
-.ecom-form-group input:focus:invalid {
-  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+@media (max-width: 480px) {
+  .ecom-welcome h1 {
+    font-size: 20px;
+  }
+
+  .ecom-avatar {
+    width: 70px;
+    height: 70px;
+    font-size: 28px;
+  }
+
+  .ecom-user-details h2 {
+    font-size: 18px;
+  }
+
+  .ecom-order-details > div:nth-child(2) {
+    flex-wrap: wrap;
+  }
+
+  .ecom-save-btn,
+  .ecom-cancel-btn,
+  .ecom-support-btn {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
 }

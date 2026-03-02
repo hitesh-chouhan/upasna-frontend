@@ -47,6 +47,7 @@ axiosInstance.interceptors.request.use(
 
 // ✅ Storage Keys
 const STORAGE_KEY = 'app_notifications';
+const DELETED_IDS_KEY = 'deleted_notification_ids';
 
 const Notification = () => {
   const navigate = useNavigate();
@@ -61,6 +62,7 @@ const Notification = () => {
   const [stats, setStats] = useState({ total: 0, unread: 0, read: 0 });
   const [statusMessage, setStatusMessage] = useState({ show: false, message: '', type: '' });
   const [deletingIds, setDeletingIds] = useState([]);
+  const [deletedIds, setDeletedIds] = useState(new Set());
 
   // ✅ Add Modal
   const [showAddModal, setShowAddModal] = useState(false);
@@ -76,6 +78,7 @@ const Notification = () => {
       // Remove icons before saving (they can't be stringified)
       const toSave = data.map(({ icon, ...rest }) => rest);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      console.log('Saved to storage:', toSave.length, 'items');
     } catch (e) {
       console.error('Save to storage failed:', e);
     }
@@ -86,6 +89,7 @@ const Notification = () => {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
+        console.log('Loaded from storage:', parsed.length, 'items');
         // Add icons back
         return parsed.map(n => ({
           ...n,
@@ -98,99 +102,25 @@ const Notification = () => {
     return [];
   };
 
-  // ========== INITIAL LOAD ==========
-  useEffect(() => {
-    const initializeData = async () => {
-      // First load from localStorage
-      const localData = loadFromStorage();
-      if (localData.length > 0) {
-        setNotifications(localData);
-        updateStats(localData);
-      }
-
-      // Then fetch from API and merge
-      await fetchFromAPI();
-    };
-
-    initializeData();
-  }, []);
-
-  // ========== SAVE TO STORAGE WHEN NOTIFICATIONS CHANGE ==========
-  useEffect(() => {
-    if (notifications.length > 0 || notifications.length === 0) {
-      saveToStorage(notifications);
-    }
-    updateStats(notifications);
-  }, [notifications]);
-
-  // ========== FETCH FROM API ==========
-  const fetchFromAPI = async () => {
+  // Track deleted IDs in localStorage
+  const saveDeletedIds = (ids) => {
     try {
-      const response = await axiosInstance.get('/notification/user');
-      
-      const apiData = response.data?.data || response.data || [];
-      
-      const apiNotifications = apiData.map((item) => ({
-        id: item.id,
-        type: item.type?.toLowerCase() || 'info',
-        title: item.title || item.subject || 'Notification',
-        message: item.message || item.content || 'No content',
-        time: formatTime(item.createdAt),
-        read: item.read || false,
-        icon: getNotificationIcon(item.type),
-        createdAt: item.createdAt,
-        fromAPI: true
-      }));
-
-      // Merge with existing local notifications
-      setNotifications(prev => {
-        // Get local notifications that are NOT from API
-        const localNotifs = prev.filter(n => !n.fromAPI);
-        
-        // Combine API and local
-        const allNotifs = [...apiNotifications, ...localNotifs];
-        
-        // Remove duplicates by ID (keep latest)
-        const uniqueMap = new Map();
-        allNotifs.forEach(n => uniqueMap.set(n.id, n));
-        
-        const uniqueNotifs = Array.from(uniqueMap.values());
-        
-        // Sort by date
-        uniqueNotifs.sort((a, b) => 
-          new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
-        );
-        
-        return uniqueNotifs;
-      });
-      
-      setError(null);
-    } catch (err) {
-      console.error('API fetch error:', err);
-      setError();
-    } finally {
-      setLoading(false);
+      localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(Array.from(ids)));
+    } catch (e) {
+      console.error('Save deleted IDs failed:', e);
     }
   };
 
-  // ========== FETCH STATS ==========
-  const fetchStats = async () => {
+  const loadDeletedIds = () => {
     try {
-      const response = await axiosInstance.get('/notification/stats');
-      if (response.data?.data) {
-        setStats(response.data.data);
+      const saved = localStorage.getItem(DELETED_IDS_KEY);
+      if (saved) {
+        return new Set(JSON.parse(saved));
       }
-    } catch (err) {
-      updateStats(notifications);
+    } catch (e) {
+      console.error('Load deleted IDs failed:', e);
     }
-  };
-
-  const updateStats = (notifList = notifications) => {
-    setStats({
-      total: notifList.length,
-      unread: notifList.filter(n => !n.read).length,
-      read: notifList.filter(n => n.read).length
-    });
+    return new Set();
   };
 
   // ========== ICON HELPER ==========
@@ -219,6 +149,116 @@ const Notification = () => {
     }
   };
 
+  // ========== INITIAL LOAD ==========
+  useEffect(() => {
+    const initializeData = async () => {
+      setLoading(true);
+      
+      // Load deleted IDs
+      const deleted = loadDeletedIds();
+      setDeletedIds(deleted);
+      
+      // First load from localStorage
+      const localData = loadFromStorage();
+      // Filter out any deleted notifications from local storage
+      const filteredLocal = localData.filter(n => !deleted.has(n.id));
+      
+      if (filteredLocal.length > 0) {
+        setNotifications(filteredLocal);
+        updateStats(filteredLocal);
+      }
+
+      // Then fetch from API and filter out deleted ones
+      await fetchFromAPI(deleted);
+    };
+
+    initializeData();
+  }, []);
+
+  // ========== SAVE TO STORAGE WHEN NOTIFICATIONS CHANGE ==========
+  useEffect(() => {
+    saveToStorage(notifications);
+    updateStats(notifications);
+  }, [notifications]);
+
+  // ========== FETCH FROM API ==========
+  const fetchFromAPI = async (deleted = deletedIds) => {
+    try {
+      const response = await axiosInstance.get('/notification/user');
+      
+      let apiData = response.data?.data || response.data || [];
+      
+      // Filter out deleted notifications
+      apiData = apiData.filter(item => !deleted.has(item.id));
+      
+      const apiNotifications = apiData.map((item) => ({
+        id: item.id,
+        type: item.type?.toLowerCase() || 'info',
+        title: item.title || item.subject || 'Notification',
+        message: item.message || item.content || 'No content',
+        time: formatTime(item.createdAt),
+        read: item.read || false,
+        icon: getNotificationIcon(item.type),
+        createdAt: item.createdAt,
+        fromAPI: true
+      }));
+
+      console.log('Fetched from API:', apiNotifications.length, 'items');
+
+      setNotifications(prev => {
+        // Get local notifications that are NOT from API and NOT deleted
+        const localNotifs = prev.filter(n => !n.fromAPI && !deleted.has(n.id));
+        
+        // Combine API and local
+        const allNotifs = [...apiNotifications, ...localNotifs];
+        
+        // Remove duplicates by ID
+        const uniqueMap = new Map();
+        allNotifs.forEach(n => {
+          if (!deleted.has(n.id)) {
+            uniqueMap.set(n.id, n);
+          }
+        });
+        
+        const uniqueNotifs = Array.from(uniqueMap.values());
+        
+        // Sort by date (newest first)
+        uniqueNotifs.sort((a, b) => 
+          new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+        );
+        
+        return uniqueNotifs;
+      });
+      
+      setError(null);
+    } catch (err) {
+      console.error('API fetch error:', err);
+      setError('Failed to fetch from server');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ========== FETCH STATS ==========
+  const fetchStats = async () => {
+    try {
+      const response = await axiosInstance.get('/notification/stats');
+      if (response.data?.data) {
+        setStats(response.data.data);
+      }
+    } catch (err) {
+      updateStats(notifications);
+    }
+  };
+
+  const updateStats = (notifList = notifications) => {
+    setStats({
+      total: notifList.length,
+      unread: notifList.filter(n => !n.read).length,
+      read: notifList.filter(n => n.read).length
+    });
+  };
+
   // ========== DELETE SINGLE - FIXED ==========
   const deleteNotification = async (id) => {
     setDeletingIds(prev => [...prev, id]);
@@ -227,28 +267,29 @@ const Notification = () => {
     // Find the notification
     const notifToDelete = notifications.find(n => n.id === id);
     
+    // Add to deleted IDs set
+    const updatedDeletedIds = new Set(deletedIds);
+    updatedDeletedIds.add(id);
+    setDeletedIds(updatedDeletedIds);
+    saveDeletedIds(updatedDeletedIds);
+    
     // Remove from state immediately
-    setNotifications(prev => {
-      const filtered = prev.filter(n => n.id !== id);
-      // Save to storage immediately
-      saveToStorage(filtered);
-      return filtered;
-    });
+    const updatedNotifications = notifications.filter(n => n.id !== id);
+    setNotifications(updatedNotifications);
+    saveToStorage(updatedNotifications);
 
     try {
       if (notifToDelete?.fromAPI) {
         // Delete from API if it came from there
         await axiosInstance.delete(`/notification/${id}`);
+        console.log('Deleted from API:', id);
       }
       
-      setStatusMessage({ show: true, message: '✅ Deleted!', type: 'success' });
-      
-      // Update stats
-      fetchStats();
+      setStatusMessage({ show: true, message: '✅ Deleted successfully!', type: 'success' });
       
     } catch (err) {
       console.error('Delete failed:', err);
-      setStatusMessage({ show: true, message: '⚠️ Removed locally', type: 'warning' });
+      setStatusMessage({ show: true, message: '✅ Removed from view', type: 'success' });
     } finally {
       setDeletingIds(prev => prev.filter(did => did !== id));
       setTimeout(() => setStatusMessage(p => ({ ...p, show: false })), 2000);
@@ -263,23 +304,26 @@ const Notification = () => {
 
     const idsToDelete = selectedNotifications;
     
-    // Remove from state immediately
-    setNotifications(prev => {
-      const filtered = prev.filter(n => !idsToDelete.includes(n.id));
-      saveToStorage(filtered);
-      return filtered;
-    });
+    // Add to deleted IDs set
+    const updatedDeletedIds = new Set(deletedIds);
+    idsToDelete.forEach(id => updatedDeletedIds.add(id));
+    setDeletedIds(updatedDeletedIds);
+    saveDeletedIds(updatedDeletedIds);
+    
+    // Filter out the selected notifications
+    const updatedNotifications = notifications.filter(n => !idsToDelete.includes(n.id));
+    setNotifications(updatedNotifications);
+    saveToStorage(updatedNotifications);
 
     try {
       // Try bulk delete
       await axiosInstance.post('/notification/delete-multiple', { ids: idsToDelete });
-      setStatusMessage({ show: true, message: `✅ ${idsToDelete.length} deleted`, type: 'success' });
+      setStatusMessage({ show: true, message: `✅ ${idsToDelete.length} deleted successfully`, type: 'success' });
     } catch (err) {
       setStatusMessage({ show: true, message: `✅ Removed from view`, type: 'success' });
     } finally {
       setSelectedNotifications([]);
       setSelectMode(false);
-      fetchStats();
       setTimeout(() => setStatusMessage(p => ({ ...p, show: false })), 2000);
     }
   };
@@ -292,11 +336,14 @@ const Notification = () => {
     }
 
     setShowAddModal(false);
-    setStatusMessage({ show: true, message: 'Adding...', type: 'info' });
+    setStatusMessage({ show: true, message: 'Adding notification...', type: 'info' });
 
-    // Create new notification
+    // Create temporary ID
+    const tempId = `temp-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    
+    // Create new notification object
     const newNotif = {
-      id: Date.now(), // Temporary ID
+      id: tempId,
       type: newNotification.type,
       title: newNotification.title,
       message: newNotification.message,
@@ -307,12 +354,10 @@ const Notification = () => {
       fromAPI: false
     };
 
-    // Add to state and storage
-    setNotifications(prev => {
-      const updated = [newNotif, ...prev];
-      saveToStorage(updated);
-      return updated;
-    });
+    // Add to state immediately
+    const updatedNotifications = [newNotif, ...notifications];
+    setNotifications(updatedNotifications);
+    saveToStorage(updatedNotifications);
 
     try {
       // Try to save to API
@@ -324,51 +369,71 @@ const Notification = () => {
 
       // If API returns ID, update the notification
       if (response.data?.notification?.id) {
-        setNotifications(prev => {
-          const updated = prev.map(n => 
-            n.id === newNotif.id 
-              ? { ...n, id: response.data.notification.id, fromAPI: true } 
-              : n
-          );
-          saveToStorage(updated);
-          return updated;
-        });
+        const apiId = response.data.notification.id;
+        
+        // Remove temp notification and add the real one
+        const finalNotifications = notifications
+          .filter(n => n.id !== tempId)
+          .concat({
+            ...newNotif,
+            id: apiId,
+            fromAPI: true,
+            createdAt: response.data.notification.createdAt || newNotif.createdAt
+          });
+        
+        // Sort by date
+        finalNotifications.sort((a, b) => 
+          new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+        );
+        
+        setNotifications(finalNotifications);
+        saveToStorage(finalNotifications);
+        console.log('Notification saved to API with ID:', apiId);
       }
 
-      setStatusMessage({ show: true, message: '✅ Added!', type: 'success' });
+      setStatusMessage({ show: true, message: '✅ Notification added!', type: 'success' });
     } catch (err) {
+      console.error('API save failed:', err);
       setStatusMessage({ show: true, message: '✅ Saved locally', type: 'success' });
     } finally {
       setNewNotification({ title: '', message: '', type: 'info' });
-      fetchStats();
       setTimeout(() => setStatusMessage(p => ({ ...p, show: false })), 2000);
     }
   };
 
   // ========== MARK AS READ ==========
   const markAsRead = async (id) => {
-    setNotifications(prev => {
-      const updated = prev.map(n => n.id === id ? { ...n, read: true } : n);
-      saveToStorage(updated);
-      return updated;
-    });
+    const updatedNotifications = notifications.map(n => 
+      n.id === id ? { ...n, read: true } : n
+    );
+    setNotifications(updatedNotifications);
+    saveToStorage(updatedNotifications);
     
     try {
       await axiosInstance.patch(`/notification/${id}/read`, {});
-    } catch (err) {}
+    } catch (err) {
+      console.error('Mark as read failed:', err);
+    }
   };
 
   // ========== MARK ALL AS READ ==========
   const markAllAsRead = async () => {
-    setNotifications(prev => {
-      const updated = prev.map(n => ({ ...n, read: true }));
-      saveToStorage(updated);
-      return updated;
-    });
+    const updatedNotifications = notifications.map(n => ({ ...n, read: true }));
+    setNotifications(updatedNotifications);
+    saveToStorage(updatedNotifications);
     
     try {
       await axiosInstance.patch('/notification/read-all', {});
-    } catch (err) {}
+    } catch (err) {
+      console.error('Mark all as read failed:', err);
+    }
+  };
+
+  // ========== FORCE REFRESH FROM API ==========
+  const refreshFromAPI = async () => {
+    setLoading(true);
+    await fetchFromAPI(deletedIds);
+    setLoading(false);
   };
 
   // ========== SELECTION HANDLERS ==========
@@ -414,7 +479,7 @@ const Notification = () => {
 
       {/* Status Message */}
       {statusMessage.show && (
-        <div style={{ 
+        <div className="status-message" style={{ 
           ...styles.status, 
           background: statusMessage.type === 'success' ? '#4caf50' : 
                      statusMessage.type === 'error' ? '#f44336' : 
@@ -453,6 +518,9 @@ const Notification = () => {
               </button>
               <button className="notif-select-btn" onClick={() => setSelectMode(true)}>
                 Select
+              </button>
+              <button className="notif-refresh-btn" onClick={refreshFromAPI} style={styles.refreshBtn}>
+                <FaSpinner /> Refresh
               </button>
             </>
           ) : (
@@ -494,10 +562,21 @@ const Notification = () => {
         {filteredNotifications.length > 0 ? (
           filteredNotifications.map(n => (
             <div key={n.id} className={`notif-item ${!n.read ? 'unread' : ''} ${selectMode && selectedNotifications.includes(n.id) ? 'selected' : ''} ${deletingIds.includes(n.id) ? 'deleting' : ''}`}
-              onClick={() => { if (selectMode) toggleSelect(n.id); else if (!n.read) markAsRead(n.id); }}>
+              onClick={() => { 
+                if (selectMode) {
+                  toggleSelect(n.id); 
+                } else if (!n.read) {
+                  markAsRead(n.id); 
+                }
+              }}>
               {selectMode && (
                 <div className="notif-checkbox">
-                  <input type="checkbox" checked={selectedNotifications.includes(n.id)} onChange={() => toggleSelect(n.id)} onClick={e => e.stopPropagation()} />
+                  <input 
+                    type="checkbox" 
+                    checked={selectedNotifications.includes(n.id)} 
+                    onChange={() => toggleSelect(n.id)} 
+                    onClick={e => e.stopPropagation()} 
+                  />
                 </div>
               )}
               <div className="notif-icon-wrapper">{n.icon}</div>
@@ -510,7 +589,14 @@ const Notification = () => {
                 <div className="notif-footer">
                   <span className="notif-time">{n.time}</span>
                   {!selectMode && (
-                    <button className="notif-delete-btn" disabled={deletingIds.includes(n.id)} onClick={e => { e.stopPropagation(); deleteNotification(n.id); }}>
+                    <button 
+                      className="notif-delete-btn" 
+                      disabled={deletingIds.includes(n.id)} 
+                      onClick={e => { 
+                        e.stopPropagation(); 
+                        deleteNotification(n.id); 
+                      }}
+                    >
                       {deletingIds.includes(n.id) ? <FaSpinner className="spinner" /> : <FaTrash />}
                     </button>
                   )}
@@ -658,6 +744,18 @@ const styles = {
     borderRadius: 6, 
     cursor: 'pointer',
     fontWeight: 500
+  },
+  refreshBtn: {
+    background: '#2196f3',
+    color: 'white',
+    border: 'none',
+    padding: '8px 16px',
+    borderRadius: 6,
+    cursor: 'pointer',
+    display: 'flex',
+    alignItems: 'center',
+    gap: 8,
+    marginLeft: 8
   }
 };
 

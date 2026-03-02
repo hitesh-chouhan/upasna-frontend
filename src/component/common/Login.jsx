@@ -15,6 +15,7 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [adminLoading, setAdminLoading] = useState(false);
   const [apiError, setApiError] = useState("");
   const [apiSuccess, setApiSuccess] = useState("");
   
@@ -129,7 +130,7 @@ const Login = () => {
     return newErrors;
   };
 
-  // LOGIN HANDLER
+  // LOGIN HANDLER - UPDATED WITH ADMIN REDIRECT
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     const newErrors = validateLogin();
@@ -153,22 +154,54 @@ const Login = () => {
         console.log("✅ Login response:", response.data);
         
         if (response.data) {
+          // Token save karo
           const token = response.data.token || response.data.accessToken;
           if (token) {
             setToken(token);
             console.log("✅ Token saved:", token);
           }
           
+          // Refresh token save karo
+          if (response.data.refreshToken) {
+            localStorage.setItem('refreshToken', response.data.refreshToken);
+          }
+          
+          // User data save karo
           if (response.data.user) {
             setUser(response.data.user);
             console.log("✅ User saved:", response.data.user);
+            
+            // 🔥 CHECK IF USER IS ADMIN
+            const user = response.data.user;
+            
+            // Different ways to check admin status (based on your backend response)
+            const isAdmin = 
+              user.role === 'admin' || 
+              user.role === 'administrator' ||
+              user.isAdmin === true ||
+              user.userType === 'admin' ||
+              user.email === 'admin@upasna.com' || // Specific admin email
+              user.email?.includes('admin');        // Email contains 'admin'
+            
+            setApiSuccess("✅ Login successful! Redirecting...");
+            
+            // Redirect based on user role
+            setTimeout(() => {
+              if (isAdmin) {
+                console.log("👑 Admin user detected, redirecting to admin dashboard");
+                navigate('/admin/dashboard');
+              } else {
+                console.log("👤 Normal user detected, redirecting to home");
+                navigate('/');
+              }
+            }, 1500);
+          } else {
+            // Agar user data nahi hai to default redirect
+            setApiSuccess("✅ Login successful! Redirecting...");
+            setTimeout(() => {
+              navigate('/');
+            }, 1500);
           }
-          
-          setApiSuccess("✅ Login successful! Redirecting...");
-          
-          setTimeout(() => {
-            navigate('/');
-          }, 1500);
         }
       } catch (error) {
         console.error("❌ Login error:", error);
@@ -185,6 +218,83 @@ const Login = () => {
       }
     } else {
       setErrors(newErrors);
+    }
+  };
+
+  // SEPARATE ADMIN LOGIN HANDLER
+  const handleAdminLogin = async () => {
+    const newErrors = validateLogin();
+    
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+    
+    setAdminLoading(true);
+    setApiError("");
+    setApiSuccess("");
+    
+    try {
+      console.log("👑 Sending admin login request");
+      
+      // Try admin login endpoint first
+      const response = await axiosInstance.post('/auth/admin/login', {
+        email: loginForm.email,
+        password: loginForm.password
+      }).catch(async () => {
+        // If admin endpoint doesn't exist, try regular login and check role
+        const regularResponse = await axiosInstance.post('/auth/login', {
+          email: loginForm.email,
+          password: loginForm.password
+        });
+        
+        // Check if user is admin
+        const user = regularResponse.data?.user;
+        const isAdmin = user?.role === 'admin' || user?.isAdmin === true;
+        
+        if (!isAdmin) {
+          throw new Error("Not an admin account");
+        }
+        
+        return regularResponse;
+      });
+      
+      console.log("✅ Admin login response:", response.data);
+      
+      if (response.data) {
+        // Save tokens
+        const token = response.data.token || response.data.accessToken;
+        if (token) {
+          setToken(token);
+          localStorage.setItem('adminToken', token); // Extra admin token
+        }
+        
+        if (response.data.refreshToken) {
+          localStorage.setItem('refreshToken', response.data.refreshToken);
+        }
+        
+        if (response.data.user) {
+          setUser(response.data.user);
+        }
+        
+        setApiSuccess("✅ Admin login successful! Redirecting to dashboard...");
+        
+        setTimeout(() => {
+          navigate('/admin/dashboard');
+        }, 1500);
+      }
+    } catch (error) {
+      console.error("❌ Admin login error:", error);
+      
+      if (error.response?.status === 404) {
+        setApiError("Admin login endpoint not configured");
+      } else if (error.message === "Not an admin account") {
+        setApiError("This account does not have admin privileges");
+      } else {
+        setApiError(error.response?.data?.message || "Admin login failed");
+      }
+    } finally {
+      setAdminLoading(false);
     }
   };
 
@@ -275,7 +385,6 @@ const Login = () => {
     
     try {
       console.log("📤 Sending forgot password request for:", forgotEmail);
-      console.log("🌐 API URL:", axiosInstance.defaults.baseURL + '/auth/forgot-password');
       
       const response = await axiosInstance.post('/auth/forgot-password', {
         email: forgotEmail
@@ -284,7 +393,6 @@ const Login = () => {
       console.log("✅ Forgot password response:", response.data);
       
       if (response.status === 200 || response.status === 201) {
-        // Agar response mein direct reset token hai to dikhao (development mode)
         if (response.data.resetToken) {
           setForgotSuccess(
             `✅ Reset link generated! \n\nFor testing, use this token: ${response.data.resetToken}`
@@ -293,7 +401,6 @@ const Login = () => {
           setForgotSuccess(response.data.message || "✅ Password reset link sent to your email!");
         }
         
-        // 5 seconds ke baad modal close karo
         setTimeout(() => {
           setShowForgotModal(false);
           setForgotEmail("");
@@ -304,10 +411,8 @@ const Login = () => {
       console.error("❌ Forgot password error:", error);
       
       if (error.response) {
-        // Server ne error diya
         setForgotError(error.response.data?.message || "Something went wrong");
         
-        // Agar development mode mein hai to demo link do
         if (process.env.NODE_ENV === 'development') {
           setForgotError(
             "Server error. For testing, use this demo link:\n" +
@@ -315,7 +420,7 @@ const Login = () => {
           );
         }
       } else if (error.request) {
-        setForgotError("❌ Cannot connect to server. Please ensure backend is running at http://localhost:3000");
+        setForgotError("❌ Cannot connect to server. Please ensure backend is running");
       } else {
         setForgotError(error.message || "An error occurred");
       }
@@ -328,7 +433,6 @@ const Login = () => {
   const handleResetPassword = async (e) => {
     e.preventDefault();
     
-    // Validation
     if (!newPassword) {
       setResetError("New password is required");
       return;
@@ -352,7 +456,6 @@ const Login = () => {
     
     try {
       console.log("📤 Resetting password with token:", resetToken);
-      console.log("🌐 API URL:", axiosInstance.defaults.baseURL + '/auth/reset-password');
       
       const response = await axiosInstance.post('/auth/reset-password', {
         token: resetToken,
@@ -365,7 +468,6 @@ const Login = () => {
       if (response.status === 200 || response.status === 201) {
         setResetSuccess(response.data.message || "✅ Password reset successful! You can now login.");
         
-        // 3 seconds ke baad modal close karo and login page dikhao
         setTimeout(() => {
           setShowResetModal(false);
           setResetToken("");
@@ -373,8 +475,6 @@ const Login = () => {
           setConfirmNewPassword("");
           setResetSuccess("");
           setIsLogin(true);
-          
-          // URL se token parameter hatao
           navigate('/login', { replace: true });
         }, 3000);
       }
@@ -416,8 +516,6 @@ const Login = () => {
     setConfirmNewPassword("");
     setResetError("");
     setResetSuccess("");
-    
-    // URL se token parameter hatao
     navigate('/login', { replace: true });
   };
 
@@ -427,9 +525,13 @@ const Login = () => {
     setShowForgotModal(true);
   };
 
-  // Handle Admin Button Click
+  // Handle Admin Button Click - UPDATED
   const handleAdminClick = () => {
-navigate('/admin/dashboard');
+    if (!loginForm.email || !loginForm.password) {
+      setApiError("Please enter admin credentials first");
+      return;
+    }
+    handleAdminLogin();
   };
 
   return (
@@ -530,7 +632,7 @@ navigate('/admin/dashboard');
                   onChange={handleLoginChange}
                   placeholder="Enter your email"
                   className={errors.email ? "error" : ""}
-                  disabled={loading}
+                  disabled={loading || adminLoading}
                 />
                 {errors.email && <span className="error-message">{errors.email}</span>}
               </div>
@@ -545,7 +647,7 @@ navigate('/admin/dashboard');
                     onChange={handleLoginChange}
                     placeholder="Enter your password"
                     className={errors.password ? "error" : ""}
-                    disabled={loading}
+                    disabled={loading || adminLoading}
                   />
                   <button
                     type="button"
@@ -565,15 +667,16 @@ navigate('/admin/dashboard');
                     name="rememberMe"
                     checked={loginForm.rememberMe}
                     onChange={handleLoginChange}
+                    disabled={loading || adminLoading}
                   />
                   <span>Remember me</span>
                 </label>
                 
-                {/* Forgot Password Link */}
                 <button 
                   type="button" 
                   onClick={openForgotModal}
                   className="forgot-password"
+                  disabled={loading || adminLoading}
                 >
                   Forgot Password?
                 </button>
@@ -582,45 +685,80 @@ navigate('/admin/dashboard');
               <button 
                 type="submit" 
                 className="submit-btn" 
-                disabled={loading}
+                disabled={loading || adminLoading}
               >
                 {loading ? "Signing in..." : <><FiLogIn /> Sign In</>}
               </button>
 
-              {/* Admin Button - Below Sign In */}
-              <button
-                type="button"
-                onClick={handleAdminClick}
-                className="admin-btn"
-                style={{
-                  background: 'transparent',
-                  border: '2px solid #868D3B',
-                  color: '#868D3B',
-                  padding: '12px',
-                  borderRadius: '40px',
-                  fontWeight: '600',
-                  fontSize: '15px',
-                  cursor: 'pointer',
-                  transition: 'all 0.3s ease',
+              {/* Admin Login Section - UPDATED */}
+              <div className="admin-section" style={{
+                marginTop: '20px',
+                textAlign: 'center',
+                position: 'relative'
+              }}>
+                <div style={{
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
                   gap: '10px',
-                  marginTop: '10px',
-                  width: '100%'
-                }}
-                onMouseEnter={(e) => {
-                  e.target.style.background = '#868D3B';
-                  e.target.style.color = 'white';
-                }}
-                onMouseLeave={(e) => {
-                  e.target.style.background = 'transparent';
-                  e.target.style.color = '#868D3B';
-                }}
-              >
-                <FiShield size={18} />
-                Admin Login
-              </button>
+                  marginBottom: '10px'
+                }}>
+                  <hr style={{ flex: 1, border: 'none', borderTop: '1px solid #e0e0e0' }} />
+                  <span style={{ color: '#999', fontSize: '12px' }}>Admin Access</span>
+                  <hr style={{ flex: 1, border: 'none', borderTop: '1px solid #e0e0e0' }} />
+                </div>
+                
+                <button
+                  type="button"
+                  onClick={handleAdminClick}
+                  className="admin-btn"
+                  disabled={loading || adminLoading}
+                  style={{
+                    background: loginForm.email && loginForm.password && !adminLoading ? '#868D3B' : '#f0f0f0',
+                    border: 'none',
+                    color: loginForm.email && loginForm.password && !adminLoading ? 'white' : '#999',
+                    padding: '12px',
+                    borderRadius: '40px',
+                    fontWeight: '600',
+                    fontSize: '15px',
+                    cursor: loginForm.email && loginForm.password && !adminLoading ? 'pointer' : 'not-allowed',
+                    transition: 'all 0.3s ease',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '10px',
+                    width: '100%',
+                    opacity: loading || adminLoading ? 0.7 : 1
+                  }}
+                  onMouseEnter={(e) => {
+                    if (loginForm.email && loginForm.password && !adminLoading) {
+                      e.target.style.background = '#6a7230';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (loginForm.email && loginForm.password && !adminLoading) {
+                      e.target.style.background = '#868D3B';
+                    }
+                  }}
+                >
+                  <FiShield size={18} />
+                  {adminLoading ? 'Verifying...' : 'Login as Admin'}
+                </button>
+                
+                {(!loginForm.email || !loginForm.password) && !adminLoading && (
+                  <p style={{
+                    fontSize: '12px',
+                    color: '#999',
+                    marginTop: '8px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '5px'
+                  }}>
+                    <FiAlertCircle size={12} />
+                    Enter credentials to enable admin login
+                  </p>
+                )}
+              </div>
             </form>
           ) : (
             /* Signup Form */
@@ -769,6 +907,7 @@ navigate('/admin/dashboard');
                     name="agreeTerms"
                     checked={signupForm.agreeTerms}
                     onChange={handleSignupChange}
+                    disabled={loading}
                   />
                   <span>I agree to Terms & Privacy</span>
                 </label>
@@ -806,7 +945,6 @@ navigate('/admin/dashboard');
             position: 'relative',
             boxShadow: '0 10px 40px rgba(0,0,0,0.2)'
           }}>
-            {/* Close Button */}
             <button
               onClick={closeForgotModal}
               style={{
@@ -823,7 +961,6 @@ navigate('/admin/dashboard');
               <FiX />
             </button>
 
-            {/* Modal Header */}
             <h3 style={{
               margin: '0 0 10px 0',
               color: '#333',
@@ -839,9 +976,7 @@ navigate('/admin/dashboard');
               Enter your email address and we'll send you a link to reset your password.
             </p>
 
-            {/* Forgot Password Form */}
             <form onSubmit={handleForgotPassword}>
-              {/* Email Input */}
               <div style={{ marginBottom: '20px' }}>
                 <label style={{
                   display: 'block',
@@ -867,7 +1002,6 @@ navigate('/admin/dashboard');
                 />
               </div>
 
-              {/* Error Message */}
               {forgotError && (
                 <div style={{
                   backgroundColor: '#f8d7da',
@@ -886,7 +1020,6 @@ navigate('/admin/dashboard');
                 </div>
               )}
 
-              {/* Success Message */}
               {forgotSuccess && (
                 <div style={{
                   backgroundColor: '#d4edda',
@@ -905,7 +1038,6 @@ navigate('/admin/dashboard');
                 </div>
               )}
 
-              {/* Buttons */}
               <div style={{
                 display: 'flex',
                 gap: '10px',
@@ -975,7 +1107,6 @@ navigate('/admin/dashboard');
             position: 'relative',
             boxShadow: '0 10px 40px rgba(0,0,0,0.2)'
           }}>
-            {/* Close Button */}
             <button
               onClick={closeResetModal}
               style={{
@@ -992,7 +1123,6 @@ navigate('/admin/dashboard');
               <FiX />
             </button>
 
-            {/* Back Button */}
             <button
               onClick={backToForgot}
               style={{
@@ -1012,7 +1142,6 @@ navigate('/admin/dashboard');
               <FiArrowLeft /> Back
             </button>
 
-            {/* Modal Header */}
             <h3 style={{
               margin: '0 0 10px 0',
               color: '#333',
@@ -1034,9 +1163,7 @@ navigate('/admin/dashboard');
               {forgotEmail && <><br /><strong>Email: {forgotEmail}</strong></>}
             </p>
 
-            {/* Reset Password Form */}
             <form onSubmit={handleResetPassword}>
-              {/* New Password */}
               <div style={{ marginBottom: '15px' }}>
                 <label style={{
                   display: 'block',
@@ -1081,7 +1208,6 @@ navigate('/admin/dashboard');
                 </div>
               </div>
 
-              {/* Confirm New Password */}
               <div style={{ marginBottom: '20px' }}>
                 <label style={{
                   display: 'block',
@@ -1126,7 +1252,6 @@ navigate('/admin/dashboard');
                 </div>
               </div>
 
-              {/* Error Message */}
               {resetError && (
                 <div style={{
                   backgroundColor: '#f8d7da',
@@ -1144,7 +1269,6 @@ navigate('/admin/dashboard');
                 </div>
               )}
 
-              {/* Success Message */}
               {resetSuccess && (
                 <div style={{
                   backgroundColor: '#d4edda',
@@ -1162,7 +1286,6 @@ navigate('/admin/dashboard');
                 </div>
               )}
 
-              {/* Buttons */}
               <div style={{
                 display: 'flex',
                 gap: '10px',
