@@ -250,8 +250,8 @@ axiosInstance.interceptors.response.use(
 
       try {
         const response = await axios.post(
-          'https://upasna.onrender.com/api/auth/refresh',
-          { refreshToken: refreshTokenStr } // Use the variable
+          process.env.NODE_ENV === 'development' ? 'http://localhost:3000/api/auth/refresh' : 'https://upasna.onrender.com/api/auth/refresh',
+          { refreshToken: refreshTokenStr }
         );
         
         const { accessToken: newAccessToken, refreshToken: newRefreshToken, expiresIn } = response.data || {};
@@ -356,7 +356,10 @@ export const logout = () => {
   // Call logout API if needed
   const refreshTokenStr = localStorage.getItem('refreshToken');
   if (refreshTokenStr) {
-    axios.post('https://upasna.onrender.com/api/auth/logout', { refreshToken: refreshTokenStr }).catch(console.error);
+    axios.post(
+      process.env.NODE_ENV === 'development' ? 'http://localhost:3000/api/auth/logout' : 'https://upasna.onrender.com/api/auth/logout', 
+      { refreshToken: refreshTokenStr }
+    ).catch(console.error);
   }
   
   clearAuthData();

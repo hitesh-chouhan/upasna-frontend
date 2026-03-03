@@ -71,75 +71,113 @@ const Checkout = () => {
       // Format items for API
       const items = cartItems.map((item) => ({
         productId: item.id || item._id || item.productId,
-        quantity: item.quantity || 1,
-        price: item.price,
-        name: item.name
+        quantity: item.quantity || 1
       }));
 
-      console.log("Placing order with items:", items);
-
-      // Try API first
-      let orderResponse = null;
-      try {
-        const response = await axiosInstance.post("/order", { items });
-        console.log("✅ Order placed successfully via API:", response.data);
-        orderResponse = response.data;
-      } catch (apiErr) {
-        console.log("API order failed, saving locally:", apiErr);
-      }
-
-      // Create order object for localStorage
-      const newOrder = {
-        _id: orderResponse?._id || orderResponse?.id || `ORD-${Date.now()}`,
-        id: orderResponse?.id || `ORD-${Date.now()}`,
-        orderId: orderResponse?.orderId || `ORD-${Date.now()}`,
-        date: new Date().toISOString(),
-        total: total,
-        status: "Processing",
-        items: cartItems,
-        products: cartItems.map(item => ({
-          name: item.name,
-          quantity: item.quantity,
-          price: item.price,
-          image: item.image
-        })),
-        productNames: cartItems.map(item => item.name).filter(Boolean),
-        shippingAddress: localStorage.getItem("user_address") || "Address not provided",
-        paymentMethod: "Online",
-        subtotal: subtotal,
-        shipping: shipping,
-        tax: tax,
-        tracking: {
-          number: `TRK${Math.random().toString(36).substr(2, 8).toUpperCase()}`,
-          carrier: "Blue Dart",
-          estimated: formatEstimatedDelivery(),
-          currentLocation: "Order Processing Center",
-          steps: [
-            { status: "Order Placed", date: new Date().toISOString(), completed: true },
-            { status: "Confirmed", date: "", completed: false },
-            { status: "Shipped", date: "", completed: false },
-            { status: "Out for Delivery", date: "", completed: false },
-            { status: "Delivered", date: "", completed: false }
-          ]
+      // Create order payload with the new structure
+      const orderPayload = {
+        source: "online",
+        payment_method: "ONLINE",
+        shippingAddress: "House 10, MG Road, Near Mall, Delhi 110001",
+        items: items,
+        address: {
+          houseNo: "10",
+          street: "MG Road",
+          area: "Central Market",
+          district: "New Delhi",
+          city: "Delhi",
+          state: "Delhi",
+          pincode: "110001",
+          landmark: "Near City Mall"
+        },
+        contact: {
+          fullName: "John Doe",
+          phone: "9876543210",
+          email: "john@example.com"
         }
       };
 
-      // ✅ Save to localStorage
-      const existingOrders = JSON.parse(localStorage.getItem("user_orders") || "[]");
-      existingOrders.push(newOrder);
-      localStorage.setItem("user_orders", JSON.stringify(existingOrders));
+      console.log("Placing order with payload:", orderPayload);
+
+      const response = await axiosInstance.post("/order", orderPayload);
+      console.log("✅ Order placed successfully:", response.data);
+      console.log("Response structure:", JSON.stringify(response.data, null, 2));
+
+      // Check if response has the expected structure
+      if (!response.data.data) {
+        console.error("❌ Order response missing 'data' field:", response.data);
+        setOrderError("Invalid order response from server");
+        return;
+      }
+
+      const options = {
+        key: response.data.data.key || "rzp_test_SKnOb9CxoW9bUA",
+        amount: response.data.data.amount,
+        currency: response.data.data.currency || "INR",
+        name: "Pick and Win",
+        description: "Lottery",
+        image: "https://www.dreamstime.com/illustration/pick-win.html",
+        order_id: response.data.data.razorpayOrderId,
+        handler: async function (razorpayResponse) {
+        try {
+          const verifyResponse = await axiosInstance.post(
+            `/order/${response.data.data.orderId}/verify-payment`,
+            {
+              razorpay_order_id: razorpayResponse.razorpay_order_id,
+              razorpay_payment_id: razorpayResponse.razorpay_payment_id,
+              razorpay_signature: razorpayResponse.razorpay_signature,
+              orderId: response.data.data.orderId
+            }
+          );
+
+          if (verifyResponse.data.success) {
+            // Clear cart
+            localStorage.removeItem("user_cart_items");
+            
+            // Update cart badge
+            window.dispatchEvent(new Event("badgeUpdate"));
+            
+            // Navigate to profile
+            navigate("/profile");
+          } else {
+            setOrderError("Payment verification failed");
+          }
+        } catch (error) {
+          console.error("Payment verification error:", error);
+          setOrderError("Payment verification failed");
+        }
+      },
+        prefill: {
+          name: "Gaurav Kumar",
+          email: "gaurav.kumar@example.com",
+          contact: "9000090000",
+        },
+        notes: {
+          address: "Razorpay Corporate Office",
+        },
+        theme: {
+          color: "#3399cc",
+        },
+        // handler: (response) => {
+        //   // Navigate to OrderSuccess with the data
+        //   navigate('/order-success', { state: { productId, quantity } });
+        // },
+      };
+      // console.log(response.data,"<<<<<<<<");
+      const razor = new window.Razorpay(options);
+      razor.open(); 
       
       // Clear cart
       localStorage.removeItem("user_cart_items");
       
       // Update cart badge
-      window.dispatchEvent(new Event("badgeUpdate"));
+      // window.dispatchEvent(new Event("badgeUpdate"));
       
       // Show success message
-      alert("✅ Order placed successfully!");
+      // alert("✅ Order placed successfully!");
       
       // Navigate to profile
-      navigate("/profile");
+      // navigate("/profile");
       
     } catch (err) {
       console.error("❌ Error placing order:", err);
@@ -159,7 +197,7 @@ const Checkout = () => {
   // ✅ Get user orders history
   const fetchUserOrders = async () => {
     try {
-      const response = await axiosInstance.get("/order/user");
+      const response = await axiosInstance.get("/order");
       console.log("User orders:", response.data);
       return response.data;
     } catch (error) {

@@ -118,7 +118,7 @@ const ProfilePage = () => {
       const token = localStorage.getItem('token');
       if (!token) return;
 
-      const response = await axiosInstance.get('/user/profile');
+      const response = await axiosInstance.get('/user/me');
       
       if (response.data) {
         const userData = response.data.user || response.data.data || response.data;
@@ -143,7 +143,7 @@ const ProfilePage = () => {
 
       let apiOrders = [];
       try {
-        const response = await axiosInstance.get('/order/user');
+        const response = await axiosInstance.get('/order');
         if (response.data) {
           if (Array.isArray(response.data)) {
             apiOrders = response.data;
