@@ -1,17 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import axiosInstance from "../api/axiosinstance";
 import "../../assets/css/toppick.css";
 
 // Your existing images
 import image8 from "../../assets/image/image8.webp";
 import image9 from "../../assets/image/image9.jpg";
 import cloudImg from "../../assets/image/image23.png";
-
-// Create axios instance
-const api = axios.create({
-  baseURL: 'https://upasna.onrender.com/api',
-});
 
 const TopPicks = () => {
   const navigate = useNavigate();
@@ -28,61 +23,41 @@ const TopPicks = () => {
     const fetchProducts = async () => {
       try {
         setLoading(true);
-        const response = await api.get('/product/');
+        const response = await axiosInstance.get('/product/');
         console.log('API Response:', response.data);
         
         if (response.data.success && response.data.products) {
           const apiProducts = response.data.products;
           
-          // Create 3 TRENDING products ALL from API (by repeating if needed)
-          const trendingFromApi = [];
+          // Create TRENDING products from API with actual images
+          const trendingFromApi = apiProducts.slice(0, 3).map((product, index) => ({
+            id: `trending_api_${product.id}`,
+            badge: index === 0 ? "Bestseller" : index === 1 ? "Popular" : "Top Rated",
+            image: product.thumbnail_url || product.image || image8,
+            name: product.name,
+            price: `₹${product.price}`,
+            originalPrice: `₹${Math.round(product.price * 1.3)}`,
+            quantity: 1,
+            stock: product.stock || 10,
+            isFromApi: true,
+            originalApiId: product.id,
+            category: product.category
+          }));
           
-          // We need exactly 3 trending products
-          for (let i = 0; i < 3; i++) {
-            // Cycle through API products (0,1,0 pattern since we have 2 API products)
-            const apiIndex = i % apiProducts.length;
-            const product = apiProducts[apiIndex];
-            
-            trendingFromApi.push({
-              id: `trending_api_${product.id}_${i}`, // Unique ID
-              badge: i === 0 ? "Bestseller" : i === 1 ? "Popular" : "Top Rated",
-              image: availableImages[i % availableImages.length],
-              name: i === 0 ? product.name : 
-                    i === 1 ? `${product.name} - Premium` : 
-                    `${product.name} - Special Edition`,
-              price: `₹${product.price}`,
-              originalPrice: `₹${Math.round(product.price * 1.3)}`,
-              quantity: 1,
-              stock: product.stock - i,
-              isFromApi: true,
-              originalApiId: product.id
-            });
-          }
-          
-          // Create 3 NEWLY LAUNCHED products ALL from API (by repeating if needed)
-          const newlyFromApi = [];
-          
-          // We need exactly 3 newly launched products
-          for (let i = 0; i < 3; i++) {
-            // Cycle through API products (0,1,0 pattern)
-            const apiIndex = i % apiProducts.length;
-            const product = apiProducts[apiIndex];
-            
-            newlyFromApi.push({
-              id: `newly_api_${product.id}_${i}`, // Unique ID
-              badge: "New Launch",
-              image: availableImages[(i + 1) % availableImages.length], // Shift images
-              name: i === 0 ? `${product.name} - New` : 
-                     i === 1 ? `${product.name} - Fresh` : 
-                     `${product.name} - Just Launched`,
-              price: `₹${product.price}`,
-              originalPrice: `₹${Math.round(product.price * 1.25)}`,
-              quantity: 1,
-              stock: product.stock - i,
-              isFromApi: true,
-              originalApiId: product.id
-            });
-          }
+          // Create NEWLY LAUNCHED products from API with actual images
+          const newlyFromApi = apiProducts.slice(0, 3).map((product, index) => ({
+            id: `newly_api_${product.id}`,
+            badge: "New Launch",
+            image: product.thumbnail_url || product.image || image9,
+            name: `${product.name} - New`,
+            price: `₹${product.price}`,
+            originalPrice: `₹${Math.round(product.price * 1.25)}`,
+            quantity: 1,
+            stock: product.stock || 10,
+            isFromApi: true,
+            originalApiId: product.id,
+            category: product.category
+          }));
           
           setTrendingProducts(trendingFromApi);
           setNewlyLaunchedProducts(newlyFromApi);
@@ -220,27 +195,51 @@ const TopPicks = () => {
 
   const products = activeTab === "trending" ? trendingProducts : newlyLaunchedProducts;
 
-  const handleBuyNow = (product) => {
-    const existingCart = JSON.parse(localStorage.getItem('cart')) || [];
-    const existingProductIndex = existingCart.findIndex(item => item.id === product.id);
+  const handleBuyNow = async (product) => {
+    const token = localStorage.getItem("token") || localStorage.getItem("adminToken");
     
-    if (existingProductIndex !== -1) {
-      existingCart[existingProductIndex].quantity += 1;
-    } else {
-      existingCart.push({
-        id: product.id,
-        name: product.name,
-        price: product.price,
-        originalPrice: product.originalPrice,
-        image: product.image,
-        badge: product.badge,
-        quantity: 1
-      });
+    if (!token) {
+      navigate("/login");
+      return;
     }
-    
-    localStorage.setItem('cart', JSON.stringify(existingCart));
-    alert(`${product.name} added to cart!`);
-    navigate('/cart');
+
+    try {
+      const productId = product.originalApiId || product.id;
+      const numericId = typeof productId === "string" ? parseInt(String(productId).replace(/\D/g, ""), 10) : Number(productId);
+      
+      if (!numericId || isNaN(numericId)) {
+        alert("Could not process this product.");
+        return;
+      }
+
+      // Add to cart via API
+      const res = await axiosInstance.post("/cart/add", { productId: numericId, quantity: 1 });
+      
+      if (res.status === 200 || res.status === 201) {
+        console.log("Added to cart:", product.name);
+        
+        // Create checkout item
+        const checkoutItem = {
+          id: numericId,
+          name: product.name,
+          price: typeof product.price === 'string' ? parseInt(product.price.replace(/[₹,]/g, '')) : product.price,
+          quantity: 1,
+          image: product.image,
+          packSize: "500g",
+          stock: product.stock || 10
+        };
+
+        // Save to localStorage
+        localStorage.setItem("user_cart_items", JSON.stringify([checkoutItem]));
+        window.dispatchEvent(new Event("badgeUpdate"));
+        
+        // Navigate to checkout
+        navigate('/checkout');
+      }
+    } catch (err) {
+      console.error("Buy now failed:", err);
+      alert(err.response?.data?.message || "Failed to process. Please try again.");
+    }
   };
 
   const formatPrice = (price) => {

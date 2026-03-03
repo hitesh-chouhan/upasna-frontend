@@ -49,30 +49,24 @@ const ShopNowSection = () => {
         if (response.data.success && response.data.products) {
           const apiData = response.data.products;
           
-          // Create 6 product cards ALL from API data
-          const allApiProducts = [];
-          
-          for (let i = 0; i < 6; i++) {
-            const apiIndex = i % apiData.length;
-            const product = apiData[apiIndex];
-            const imageIndex = i % availableImages.length;
-            
-            allApiProducts.push({
-              id: `api_${product.id}_${i}`,
-              _id: product.id,
-              image: availableImages[imageIndex],
-              hoverImage: availableHoverImages[imageIndex],
-              name: product.name + (i >= 2 ? ` - ${i+1}` : ''),
-              price: product.price,
-              originalPrice: Math.round(product.price * 1.3),
-              badge: i % 2 === 0 ? "Bestseller" : "New",
-              rating: 4 + (i % 2),
-              quantity: 1,
-              stock: product.stock - i,
-              isFromApi: true,
-              originalApiId: product.id
-            });
-          }
+          // Create product cards from API data with actual images
+          const allApiProducts = apiData.map((product, index) => ({
+            id: `api_${product.id}`,
+            _id: product.id,
+            image: product.thumbnailUrl || product.image || image7,
+            hoverImage: product.thumbnailUrl || product.thumbnail_url || image7Hover,
+            name: product.name,
+            price: product.price,
+            originalPrice: Math.round(product.price * 1.3),
+            badge: index % 2 === 0 ? "Bestseller" : "New",
+            rating: 4 + (index % 2),
+            quantity: 1,
+            stock: product.stock || 10,
+            isFromApi: true,
+            originalApiId: product.id,
+            category: product.category,
+            description: product.description
+          }));
           
           setProducts(allApiProducts);
         } else {

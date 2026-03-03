@@ -171,7 +171,9 @@ const ProfilePage = () => {
       );
 
       if (uniqueOrders.length > 0) {
-        const formattedOrders = uniqueOrders.map(order => formatOrderData(order));
+        const formattedOrders = await Promise.all(
+          uniqueOrders.map(order => formatOrderData(order))
+        );
         setOrders(formattedOrders);
         calculateOrderStats(formattedOrders);
       } else {
@@ -187,26 +189,59 @@ const ProfilePage = () => {
     }
   };
 
-  // Format order data
-  const formatOrderData = (order) => {
+  // Fetch product details by ID
+  const fetchProductDetails = async (productId) => {
+    try {
+      const response = await axiosInstance.get(`/product/${productId}`);
+      return response.data.product || response.data.data || response.data;
+    } catch (error) {
+      console.error(`Error fetching product ${productId}:`, error);
+      return null;
+    }
+  };
+
+  // Fetch all product details for an order
+  const fetchOrderProducts = async (order) => {
     let products = [];
-    let productCount = 0;
     
     if (order.items && Array.isArray(order.items)) {
-      products = order.items;
-      productCount = products.length;
+      // Fetch product details for each item
+      const productPromises = order.items.map(async (item) => {
+        const productId = item.productId || item.id || item._id;
+        if (productId) {
+          const productDetails = await fetchProductDetails(productId);
+          return {
+            ...item,
+            name: productDetails?.name || item.name || 'Product',
+            image: productDetails?.thumbnailUrl || productDetails?.image || item.image,
+            category: productDetails?.category || item.category
+          };
+        }
+        return item;
+      });
+      
+      products = await Promise.all(productPromises);
     } else if (order.products && Array.isArray(order.products)) {
       products = order.products;
-      productCount = products.length;
     } else if (order.productId) {
+      const productDetails = await fetchProductDetails(order.productId);
       products = [{
-        name: order.productName || 'Product',
+        name: productDetails?.name || order.productName || 'Product',
         quantity: order.quantity || 1,
-        price: order.price || 0
+        price: order.price || 0,
+        image: productDetails?.thumbnailUrl || productDetails?.image,
+        category: productDetails?.category
       }];
-      productCount = 1;
     }
 
+    return products;
+  };
+
+  // Format order data
+  const formatOrderData = async (order) => {
+    // Fetch product details dynamically
+    const products = await fetchOrderProducts(order);
+    const productCount = products.length;
     const productNames = products.map(p => p.name || p.productName || 'Product').filter(Boolean);
 
     return {
@@ -603,7 +638,28 @@ const ProfilePage = () => {
                     </div>
                     {order.productNames && order.productNames.length > 0 && (
                       <div className="ecom-order-products">
-                        <small>Products: {order.productNames.join(', ')}</small>
+                        <div className="ecom-product-list">
+                          {order.products.slice(0, 3).map((product, idx) => (
+                            <div key={idx} className="ecom-product-item">
+                              {product.image && (
+                                <img 
+                                  src={product.image} 
+                                  alt={product.name}
+                                  className="ecom-product-image"
+                                  onError={(e) => {
+                                    e.target.style.display = 'none';
+                                  }}
+                                />
+                              )}
+                              <span>{product.name}</span>
+                            </div>
+                          ))}
+                          {order.products.length > 3 && (
+                            <span className="ecom-more-products">
+                              +{order.products.length - 3} more
+                            </span>
+                          )}
+                        </div>
                       </div>
                     )}
                   </div>
@@ -656,14 +712,29 @@ const ProfilePage = () => {
                 </div>
               )}
 
-              {selectedOrder.productNames && selectedOrder.productNames.length > 0 && (
+              {selectedOrder.products && selectedOrder.products.length > 0 && (
                 <div className="ecom-tracking-products">
                   <h4>Products</h4>
-                  <ul>
-                    {selectedOrder.productNames.map((name, i) => (
-                      <li key={i}>{name}</li>
+                  <div className="ecom-tracking-product-list">
+                    {selectedOrder.products.map((product, i) => (
+                      <div key={i} className="ecom-tracking-product-item">
+                        {product.image && (
+                          <img 
+                            src={product.image} 
+                            alt={product.name}
+                            className="ecom-tracking-product-image"
+                            onError={(e) => {
+                              e.target.style.display = 'none';
+                            }}
+                          />
+                        )}
+                        <div className="ecom-tracking-product-details">
+                          <strong>{product.name}</strong>
+                          <span>Qty: {product.quantity} × ₹{product.price}</span>
+                        </div>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 </div>
               )}
 
